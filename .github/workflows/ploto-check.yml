@@ -1,0 +1,50 @@
+name: PLOTO Free Checks
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get project files
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Check Python syntax
+        run: |
+          python - <<'PY'
+          import pathlib
+          files = list(pathlib.Path(".").rglob("*.py"))
+          if not files:
+              print("No Python files found.")
+          for path in files:
+              compile(path.read_text(encoding="utf-8"), str(path), "exec")
+              print(f"OK: {path}")
+          PY
+
+      - name: Validate notebooks
+        run: |
+          python - <<'PY'
+          import json
+          import pathlib
+          notebooks = list(pathlib.Path(".").rglob("*.ipynb"))
+          for path in notebooks:
+              with path.open(encoding="utf-8") as f:
+                  data = json.load(f)
+              assert data.get("nbformat") in (4, 5), f"Unsupported notebook: {path}"
+              assert isinstance(data.get("cells"), list), f"Missing cells: {path}"
+              print(f"OK: {path} ({len(data['cells'])} cells)")
+          if not notebooks:
+              print("No notebooks found.")
+          PY
