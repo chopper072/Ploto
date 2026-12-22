@@ -92,3 +92,9 @@ body[data-theme="light"] .theme-option{background:#f4f4f4;color:#222;border-colo
 .profile-notice{position:fixed;z-index:50;left:50%;bottom:24px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#303030;border:1px solid #4a4a4a;color:#eee;border-radius:12px;padding:11px 16px;font-size:12px;box-shadow:0 8px 28px #0007;transition:opacity .18s,transform .18s;max-width:calc(100% - 30px);text-align:center}
 .profile-notice.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:900px){.profile-menu{right:10px;bottom:76px}.profile-trigger{padding:10px 7px}}
+
+/* Keep the sidebar drawer behavior while anchoring the profile menu */
+.sidebar{position:sticky}
+@media(max-width:900px){.sidebar{position:fixed}}
+.profile-menu{position:fixed;left:12px;right:auto;bottom:76px;width:260px}
+@media(max-width:900px){.profile-menu{left:10px;right:auto;width:min(270px,calc(86vw - 20px))}}
