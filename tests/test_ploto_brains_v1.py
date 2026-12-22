@@ -101,6 +101,14 @@ class ThreeBrainTests(unittest.TestCase):
         brain = PLOTOBrain(language, ConversationBrain(), knowledge)
         self.assertEqual(brain.respond("كيف تتكون السحب؟")["route"], "knowledge")
 
+
+    def test_zero_token_limit_does_not_call_model(self):
+        tokenizer = FakeTokenizer()
+        calls = []
+        brain = LinguisticBrain(tokenizer, lambda context, recent: calls.append(1) or 3)
+        brain.generate("اختبار", max_new_tokens=0)
+        self.assertEqual(calls, [])
+
     def test_empty_message_rejected(self):
         brain = ConversationBrain()
         with self.assertRaises(ValueError):
