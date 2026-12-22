@@ -197,7 +197,7 @@ def main():
             source: sum(1 for item in examples if item["source"] == source)
             for source in sorted({item["source"] for item in examples})
         },
-        "deduplicated_by": "casefolded instruction",
+        "deduplicated_by": "casefolded prompt or instruction",
         "output": str(output),
         "note": "Streaming subset; preserve dataset attribution and license.",
     }
