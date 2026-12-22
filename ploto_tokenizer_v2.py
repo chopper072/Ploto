@@ -47,6 +47,26 @@ def read_jsonl_texts(path: Path):
                     yield text
 
 
+def read_extra_jsonl_texts(paths):
+    """Yield multilingual instruction and response text from optional JSONL files."""
+    for raw_path in paths:
+        path = Path(raw_path)
+        if not path.is_file():
+            raise FileNotFoundError(f"Extra tokenizer corpus not found: {path}")
+        with path.open("r", encoding="utf-8") as stream:
+            for line_number, line in enumerate(stream, 1):
+                if not line.strip():
+                    continue
+                item = json.loads(line)
+                if not isinstance(item, dict):
+                    continue
+                prompt = item.get("prompt") or item.get("instruction") or item.get("inputs") or ""
+                answer = item.get("response") or item.get("targets") or ""
+                text = (str(prompt).strip() + "\\n" + str(answer).strip()).strip()
+                if text:
+                    yield text
+
+
 def count_jsonl_records(path: Path) -> int:
     with path.open("r", encoding="utf-8") as stream:
         return sum(1 for line in stream if line.strip())
@@ -63,7 +83,7 @@ def main():
         help="Output tokenizer JSON path",
     )
     parser.add_argument("--vocab-size", type=int, default=16000)
-    parser.add_argument("--min-frequency", type=int, default=2)
+    parser.add_argument("--min-frequency", type=int, default=2)\n    parser.add_argument("--extra-jsonl", action="append", default=[], help="Optional multilingual instruction JSONL; may be repeated.")
     args = parser.parse_args()
 
     data_path = Path(args.data)
@@ -135,7 +155,7 @@ def main():
         "actual_vocab_size": tokenizer.get_vocab_size(),
         "special_tokens": special_ids,
         "training_file": str(data_path),
-        "training_records": records,
+        "training_records": records,\n        "extra_jsonl_files": args.extra_jsonl,
         "round_trip_tests": len(DEFAULT_TESTS),
         "round_trip_passed": True,
         "normalization": "none",
