@@ -18,6 +18,7 @@
     <button class="new-chat" id="newChat"><span>＋</span> محادثة جديدة</button>
     <div class="history-heading">الأخيرة</div>
     <div class="history-list" id="historyList"><div class="empty-history">لا توجد محادثات بعد</div></div>
+    <button class="settings-open" id="settingsOpen" type="button"><span class="settings-gear">⚙</span> الإعدادات</button>
     <div class="side-bottom">
       <div class="profile-mark">P</div><div class="profile-copy"><b>PLOTO AI</b><small>الإصدار 1.5R</small></div>
       <span class="more">···</span>
@@ -44,6 +45,26 @@
         </div>
       </form>
       <div class="disclaimer">PLOTO AI قيد التطوير. لن تظهر إجابات فعلية حتى ربط محرك النموذج بالموقع.</div>
+    </div>
+    <div class="settings-backdrop" id="settingsBackdrop" hidden>
+      <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="settings-head"><div><span class="settings-kicker">PLOTO AI</span><h2 id="settingsTitle">الإعدادات</h2></div><button class="settings-close" id="settingsClose" type="button" aria-label="إغلاق">×</button></div>
+        <div class="settings-section"><h3>المظهر</h3><p>اختر لون إضاءة حواف مربع الكتابة.</p>
+          <div class="color-grid" id="colorGrid">
+            <button class="color-choice selected" type="button" data-color="violet" aria-label="بنفسجي"><i style="--swatch:#a855f7"></i><span>بنفسجي</span></button>
+            <button class="color-choice" type="button" data-color="white" aria-label="أبيض"><i style="--swatch:#e5e7eb"></i><span>أبيض</span></button>
+            <button class="color-choice" type="button" data-color="blue" aria-label="أزرق"><i style="--swatch:#3b82f6"></i><span>أزرق</span></button>
+            <button class="color-choice" type="button" data-color="cyan" aria-label="سماوي"><i style="--swatch:#22d3ee"></i><span>سماوي</span></button>
+            <button class="color-choice" type="button" data-color="green" aria-label="أخضر"><i style="--swatch:#22c55e"></i><span>أخضر</span></button>
+            <button class="color-choice" type="button" data-color="mint" aria-label="نعناعي"><i style="--swatch:#34d399"></i><span>نعناعي</span></button>
+            <button class="color-choice" type="button" data-color="yellow" aria-label="أصفر"><i style="--swatch:#facc15"></i><span>أصفر</span></button>
+            <button class="color-choice" type="button" data-color="orange" aria-label="برتقالي"><i style="--swatch:#f97316"></i><span>برتقالي</span></button>
+            <button class="color-choice" type="button" data-color="red" aria-label="أحمر"><i style="--swatch:#ef4444"></i><span>أحمر</span></button>
+            <button class="color-choice" type="button" data-color="pink" aria-label="وردي"><i style="--swatch:#ec4899"></i><span>وردي</span></button>
+          </div>
+        </div>
+        <div class="settings-foot">سيتم حفظ اختيارك تلقائيًا على هذا الجهاز.</div>
+      </section>
     </div>
   </main>
 </div>
