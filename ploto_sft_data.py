@@ -16,7 +16,7 @@ ALGERIAN_TRAIN_URL = (
     "https://huggingface.co/datasets/CohereLabs/aya_collection_language_split/"
     "resolve/main/algerian_arabic/train-00000-of-00001.parquet"
 )
-DEFAULT_LANGUAGE_CODES = ("arb", "ary")
+DEFAULT_LANGUAGE_CODES = ("arb", "ary", "arq")
 
 
 def normalize_record(record, allowed_codes=DEFAULT_LANGUAGE_CODES):
@@ -72,7 +72,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", default="artifacts/ploto_aya_arabic_sft.jsonl")
     parser.add_argument("--max-examples", type=int, default=12000)
-    parser.add_argument("--language-codes", default="arb,ary")
+    parser.add_argument("--language-codes", default="arb,ary,arq")
     args = parser.parse_args()
 
     try:
