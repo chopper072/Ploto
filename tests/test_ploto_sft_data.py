@@ -1,0 +1,42 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from ploto_sft_data import normalize_record, prepare_examples, write_jsonl
+
+
+class PlotoSFTDataTests(unittest.TestCase):
+    def test_filters_non_arabic_language_codes(self):
+        self.assertIsNone(normalize_record({
+            "inputs": "Hello there", "targets": "Hi", "language_code": "eng"
+        }))
+
+    def test_keeps_arabic_pair_and_normalizes_whitespace(self):
+        item = normalize_record({
+            "inputs": "  اشرح   دورة الماء ",
+            "targets": " تتبخر المياه ثم تتكاثف ",
+            "language_code": "arb"
+        })
+        self.assertEqual(item["instruction"], "اشرح دورة الماء")
+        self.assertEqual(item["response"], "تتبخر المياه ثم تتكاثف")
+
+    def test_deduplicates_by_instruction(self):
+        rows = [
+            {"inputs": "ما هي الشمس؟", "targets": "نجم", "language_code": "arb"},
+            {"inputs": "ما هي الشمس؟", "targets": "مختلف", "language_code": "arb"},
+            {"inputs": "ما هو القمر؟", "targets": "تابع طبيعي", "language_code": "ary"},
+        ]
+        result = prepare_examples(rows, max_examples=10)
+        self.assertEqual(len(result), 2)
+
+    def test_writes_jsonl(self):
+        rows = [{"instruction": "سؤال", "response": "جواب"}]
+        with tempfile.TemporaryDirectory() as directory:
+            path = write_jsonl(rows, Path(directory) / "data.jsonl")
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(loaded, rows)
+
+
+if __name__ == "__main__":
+    unittest.main()
