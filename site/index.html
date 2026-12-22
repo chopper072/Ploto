@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#212121">
   <meta name="description" content="PLOTO AI — مساحة محادثة ذكية.">
   <title>PLOTO AI</title>
-  <link rel="stylesheet" href="./style.css?v=20261222c">
+  <link rel="stylesheet" href="./style.css?v=20261222d">
 </head>
 <body>
 <div class="layout">
@@ -32,29 +32,33 @@
     <section class="settings-screen" id="settingsScreen" hidden>
       <header class="settings-header">
         <button class="settings-back" id="settingsBack" type="button" aria-label="العودة إلى المحادثة">←</button>
-        <h1>الإعدادات</h1>
+        <h1>Settings</h1>
+        <button class="settings-info" id="settingsInfo" type="button" aria-label="معلومات الإعدادات">ⓘ</button>
       </header>
       <div class="settings-content">
-        <div class="settings-intro"><span class="profile-mark">P</span><div><b>PLOTO AI</b><small>الحساب والإعدادات</small></div></div>
-            <nav class="settings-options" id="profileMenu" aria-label="قائمة الحساب">
-      <div class="profile-menu-user"><span class="profile-mark">P</span><span><b>PLOTO AI</b><small>الحساب الشخصي</small></span></div>
-      <div class="profile-menu-divider"></div>
-      <button type="button" data-profile-action="account"><span>◉</span><span>Account</span></button>
-      <button type="button" data-profile-action="switch"><span>⇄</span><span>Switch account</span></button>
-      <button type="button" data-profile-action="add"><span>＋</span><span>Add account</span></button>
-      <div class="profile-menu-divider"></div>
-      <button type="button" data-profile-action="plan"><span>◇</span><span>My plan</span></button>
-      <button type="button" data-profile-action="usage"><span>▤</span><span>Usage and limits</span></button>
-      <button type="button" data-profile-action="upgrade"><span>✧</span><span>Upgrade plan</span></button>
-      <div class="profile-menu-divider"></div>
-      <button type="button" data-profile-action="customize"><span>◈</span><span>Customize PLOTO</span></button>
-      <button type="button" data-profile-action="settings"><span>⚙</span><span>Settings</span></button>
-      <button type="button" data-profile-action="help"><span>?</span><span>Help center</span></button>
-      <button type="button" data-profile-action="privacy"><span>♧</span><span>Terms and privacy</span></button>
-      <div class="profile-menu-divider"></div>
-      <button type="button" class="profile-logout" data-profile-action="logout"><span>↪</span><span>Log out</span></button>
-    </nav>
+        <div class="settings-card settings-account">
+          <button type="button" data-profile-action="account"><span class="settings-icon">♙</span><span class="settings-label">Account</span><span class="settings-value">PLOTO AI</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="switch"><span class="settings-icon">⟳</span><span class="settings-label">Switch account</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="add"><span class="settings-icon">＋</span><span class="settings-label">Add account</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="verify"><span class="settings-icon">▣</span><span class="settings-label">Verify age</span><span class="settings-value settings-blue">Verify</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="upgrade"><span class="settings-icon settings-blue">✧</span><span class="settings-label settings-blue">Upgrade PLOTO</span><span class="settings-arrow">›</span></button>
+        </div>
+        <button class="settings-card settings-feature" type="button" data-profile-action="customize">
+          <span class="settings-icon">♧</span><span class="settings-feature-copy"><b>Customize PLOTO</b><small>Personality, memory, plugins and more</small></span><span class="settings-arrow">›</span>
+        </button>
+        <div class="settings-card settings-general">
+          <button type="button" data-profile-action="general"><span class="settings-icon">⚙</span><span class="settings-label">General</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="usage"><span class="settings-icon">▣</span><span class="settings-label">Usage and limits</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="notifications"><span class="settings-icon">♧</span><span class="settings-label">Notifications</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="voice"><span class="settings-icon">◖</span><span class="settings-label">Voice</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="safety"><span class="settings-icon">⬡</span><span class="settings-label">Safety</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="security"><span class="settings-icon">♙</span><span class="settings-label">Security and login</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="help"><span class="settings-icon">?</span><span class="settings-label">Help center</span><span class="settings-arrow">›</span></button>
+          <button type="button" data-profile-action="privacy"><span class="settings-icon">♧</span><span class="settings-label">Terms and privacy</span><span class="settings-arrow">›</span></button>
+          <button type="button" class="profile-logout" data-profile-action="logout"><span class="settings-icon">↪</span><span class="settings-label">Log out</span><span class="settings-arrow">›</span></button>
+        </div>
       </div>
+      <div class="settings-search-wrap"><span>⌕</span><input id="settingsSearch" type="search" placeholder="Search settings" aria-label="Search settings"></div>
     </section>
     <section class="conversation" id="conversation">
       <div class="welcome" id="welcome">
@@ -75,6 +79,6 @@
     </div>
   </main>
 </div>
-<script src="./app.js?v=20261222c"></script>
+<script src="./app.js?v=20261222d"></script>
 </body>
 </html>
