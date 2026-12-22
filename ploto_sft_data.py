@@ -185,7 +185,11 @@ def main():
         )
     output = write_jsonl(examples, args.output)
     report = {
-        "dataset": DEFAULT_DATASET,
+        "datasets": [
+            DEFAULT_DATASET,
+            ALGERIAN_DATASET,
+            SMOLKALAM_DATASET + "/" + SMOLKALAM_CONFIG,
+        ],
         "license": "Apache-2.0",
         "language_codes": sorted({item["language_code"] for item in examples}),
         "examples": len(examples),
