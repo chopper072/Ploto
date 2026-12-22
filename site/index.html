@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="PLOTO AI — مساحة ذكية عربية قيد التطوير.">
+  <title>PLOTO AI — ذكاء ينمو معك</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="PLOTO AI">
+        <span class="brand-mark">P</span><span>PLOTO <small>AI</small></span>
+      </a>
+      <button class="new-chat" id="newChat">＋ محادثة جديدة</button>
+      <div class="side-label">المساحة</div>
+      <a class="side-link active" href="#chat">◈　المحادثة</a>
+      <a class="side-link" href="#about">✧　عن PLOTO</a>
+      <div class="sidebar-bottom">
+        <span class="status-dot"></span>
+        <span>المشروع قيد البناء</span>
+        <span class="version">1.5R</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="menuBtn" aria-label="فتح القائمة">☰</button>
+        <div class="top-title">مساحة PLOTO</div>
+        <span class="top-pill"><i></i> نسخة تجريبية</span>
+      </header>
+
+      <section class="chat-area" id="chat">
+        <div class="welcome" id="welcome">
+          <div class="orb"><span>P</span></div>
+          <div class="eyebrow">PLOTO AI · 1.5R</div>
+          <h1>أهلًا بك في <em>PLOTO</em></h1>
+          <p class="intro">مساحة ذكاء اصطناعي عربية تنمو خطوة بخطوة.<br>نحن نبني الأساس الآن، ونجعل كل مرحلة أفضل من السابقة.</p>
+          <div class="notice"><span>✦</span><div><b>تنبيه التطوير</b><p>واجهة الموقع جاهزة كبداية. محرك النموذج لم يُربط بالمحادثة بعد، لذلك لن نعرض ردودًا وهمية.</p></div></div>
+          <div class="section-caption">استكشف المشروع</div>
+          <div class="feature-grid">
+            <article class="feature"><span class="feature-icon">⌘</span><b>نموذج PLOTO</b><p>نموذج لغوي خاص قيد التدريب والتقييم.</p></article>
+            <article class="feature"><span class="feature-icon">◉</span><b>معرفة عربية</b><p>قاعدة معرفة وفهرس دلالي لتحسين الاسترجاع.</p></article>
+            <article class="feature"><span class="feature-icon">↗</span><b>تطوير مستمر</b><p>اختبارات ومراحل واضحة بدل الوعود غير المثبتة.</p></article>
+          </div>
+        </div>
+        <div class="messages" id="messages" aria-live="polite"></div>
+      </section>
+
+      <form class="composer-wrap" id="chatForm">
+        <div class="composer">
+          <textarea id="messageInput" rows="1" placeholder="اكتب رسالتك إلى PLOTO..." aria-label="رسالتك"></textarea>
+          <button type="submit" id="sendBtn" aria-label="إرسال الرسالة">↑</button>
+        </div>
+        <div class="composer-foot"><span>لا تشارك كلمات المرور أو المفاتيح السرية.</span><span>يتم تفعيل الردود بعد ربط المحرك.</span></div>
+      </form>
+      <footer id="about">صُنع بشغف · PLOTO AI <span>— من الصفر، خطوة بخطوة.</span></footer>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
