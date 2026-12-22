@@ -13,8 +13,11 @@ The instruction-tuning pipeline uses two Apache-2.0 sources:
    - Dataset card: https://huggingface.co/datasets/CohereLabs/aya_dataset
 2. **CohereLabs/aya_collection_language_split — Algerian Arabic** — a separate, smaller `arq` split. Its records are template-expanded/translated rather than all being individually human-authored, so the pipeline caps its contribution and reports its source separately.
    - Dataset: https://huggingface.co/datasets/CohereLabs/aya_collection_language_split/tree/main/algerian_arabic
+3. **AdaMLLab/SmolKalam — everyday conversation subset** — multi-turn Arabic dialogue. PLOTO converts each assistant turn into a training example with its preceding conversation context.
+   - Dataset: https://huggingface.co/datasets/AdaMLLab/smolkalam-arabic-conversational-sft
+   - The dataset card lists Apache-2.0, but notes that upstream mixture licenses should be reviewed before redistribution.
 
-The current preparation defaults to at most 10,000 Standard/Moroccan Arabic examples plus at most 2,000 Algerian Arabic examples. Actual counts are written to `artifacts/ploto_aya_sft_data_report.json`.
+The current preparation defaults to a capped mix of Standard/Moroccan Arabic instruction pairs, up to 2,000 Algerian Arabic examples, and up to 2,000 assistant-turn examples from the SmolKalam conversation subset. Actual counts are written to `artifacts/ploto_aya_sft_data_report.json`.
 
 ## Training method
 
