@@ -15,7 +15,12 @@ class LinguisticBrain:
         self.tokenizer = tokenizer
         self.next_token = next_token
         self.max_context_tokens = max(1, int(max_context_tokens))
+        token_to_id = getattr(tokenizer, "token_to_id", None)
+        self.bos_token_id = token_to_id("[BOS]") if callable(token_to_id) else None
+        eos_token_id = token_to_id("[EOS]") if callable(token_to_id) else None
         self.stop_token_ids = set(int(token_id) for token_id in stop_token_ids)
+        if eos_token_id is not None:
+            self.stop_token_ids.add(int(eos_token_id))
 
     def generate(self, prompt: str, max_new_tokens: int = 96, stop_ids=()):
         if not isinstance(prompt, str) or not prompt.strip():
@@ -23,6 +28,8 @@ class LinguisticBrain:
         ids = list(self.tokenizer.encode(prompt).ids)
         if not ids:
             return ""
+        if self.bos_token_id is not None:
+            ids.insert(0, int(self.bos_token_id))
         generated = list(ids)
         stop_ids = self.stop_token_ids | {int(token_id) for token_id in stop_ids}
         for _ in range(max(1, int(max_new_tokens))):
