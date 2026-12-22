@@ -18,7 +18,52 @@ function addMessage(text,kind){const node=document.createElement('div');node.cla
 function startChat(){activeChat=Date.now().toString();chats.unshift({id:activeChat,title:'محادثة جديدة',messages:[]});messages.replaceChildren();welcome.hidden=false;renderHistory();input.value='';input.style.height='auto';closeMenu();input.focus()}
 function loadChat(id){const chat=chats.find(c=>c.id===id);if(!chat)return;activeChat=id;messages.replaceChildren();welcome.hidden=chat.messages.length>0;chat.messages.forEach(m=>addMessage(m.text,m.kind));renderHistory();closeMenu()}
 newChat.addEventListener('click',startChat);
-function sendMessage(value){if(!value.trim())return;if(!activeChat){activeChat=Date.now().toString();chats.unshift({id:activeChat,title:value.slice(0, thirty()),messages:[]})}const chat=chats.find(c=>c.id===activeChat);if(chat.messages.length===0)chat.title=value.slice(0,36);welcome.hidden=true;chat.messages.push({text:value,kind:'user'});addMessage(value,'user');const reply='وصلت رسالتك. واجهة PLOTO جاهزة، لكن محرك النموذج لم يُربط بها بعد. لن أقدّم ردًا مزيفًا؛ نعمل الآن على ربط النموذج الحقيقي.';chat.messages.push({text:reply,kind:'system'});addMessage(reply,'system');renderHistory()}
+const PLOTO_API_BASE='https://plotoai-ploto-inference.hf.space';
+let requestPending=false;
+async function sendMessage(value){
+  if(!value.trim()||requestPending)return;
+  if(!activeChat){activeChat=Date.now().toString();chats.unshift({id:activeChat,title:value.slice(0,36),messages:[]})}
+  const chat=chats.find(c=>c.id===activeChat);
+  if(chat.messages.length===0)chat.title=value.slice(0,36);
+  welcome.hidden=true;
+  chat.messages.push({text:value,kind:'user'});
+  addMessage(value,'user');
+  const pendingNode=addMessage('يفكر PLOTO الآن...','system');
+  pendingNode.classList.add('pending');
+  requestPending=true;
+  const sendBtn=document.getElementById('sendBtn');
+  sendBtn.disabled=true;
+  renderHistory();
+  try{
+    const response=await fetch(PLOTO_API_BASE+'/chat',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message:value,conversation_id:chat.sessionId||null,max_new_tokens:96})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.detail||('HTTP '+response.status));
+    if(!data.answer)throw new Error('لم يصل رد صالح من محرك PLOTO.');
+    chat.sessionId=data.conversation_id||chat.sessionId;
+    chat.messages.push({text:data.answer,kind:'system'});
+    pendingNode.textContent=data.answer;
+    pendingNode.classList.remove('pending');
+    if(data.route==='knowledge'&&Array.isArray(data.evidence)&&data.evidence.length){
+      const source=document.createElement('small');
+      source.className='notice-label';
+      source.textContent='إجابة مدعومة بقاعدة معرفة PLOTO';
+      pendingNode.prepend(source);
+    }
+  }catch(error){
+    const message='تعذر الاتصال بعقل PLOTO حاليًا. قد يكون خادم النموذج لم يُنشر بعد أو أنه يستيقظ. حاول مجددًا بعد قليل. ('+error.message+')';
+    chat.messages.push({text:message,kind:'system'});
+    pendingNode.textContent=message;
+    pendingNode.classList.remove('pending');
+  }finally{
+    requestPending=false;
+    sendBtn.disabled=false;
+    renderHistory();
+  }
+}
 function thirty(){return 36}
 form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;sendMessage(value);input.value='';input.style.height='auto';input.focus()});
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px'});
