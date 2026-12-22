@@ -51,3 +51,24 @@ body{min-height:100vh;min-height:100dvh}
   .composer textarea{font-size:16px;min-height:38px}
   .disclaimer{font-size:9px;padding:7px 8px 0}
 }
+
+/* Settings entry and dialog */
+.settings-btn{margin-top:auto;width:100%;display:flex;align-items:center;gap:12px;padding:13px 10px 3px;border:0;border-top:1px solid #303030;background:transparent;color:#ddd;font:inherit;font-size:13px;text-align:right;cursor:pointer}
+.settings-btn span{font-size:19px;color:#aaa}.settings-btn:hover{color:#fff}
+.settings-overlay{display:none;position:fixed;inset:0;z-index:30;background:#0009;align-items:center;justify-content:center;padding:18px}
+.settings-overlay.show{display:flex}
+.settings-panel{width:min(480px,100%);background:#242424;border:1px solid #3c3c3c;border-radius:18px;padding:18px;color:#eee;box-shadow:0 20px 70px #0008}
+.settings-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #393939;padding-bottom:12px}
+.settings-head h2{font-size:19px;margin:0;font-weight:600}
+.settings-section{padding:18px 2px 4px}.settings-section h3{font-size:14px;margin:0 0 5px}.settings-section p{font-size:12px;color:#999;margin:0 0 14px}
+.theme-options{display:flex;gap:8px}.theme-option{flex:1;padding:10px;border:1px solid #484848;border-radius:10px;background:#303030;color:#ddd;font:inherit;font-size:13px;cursor:pointer}.theme-option.active{border-color:#a779ef;box-shadow:0 0 0 1px #a779ef33}
+body[data-theme="light"]{--bg:#f7f7f8;--side:#fff;--panel:#eee;--line:#ddd;--text:#222;--muted:#666;--hover:#eee;color:#222;background:#f7f7f8}
+body[data-theme="light"] .main,body[data-theme="light"] .layout{background:#f7f7f8;color:#222}
+body[data-theme="light"] .sidebar{background:#fff;border-color:#e5e5e5}
+body[data-theme="light"] .brand,body[data-theme="light"] .new-chat,body[data-theme="light"] .settings-btn,body[data-theme="light"] .welcome h1{color:#222}
+body[data-theme="light"] .new-chat,body[data-theme="light"] .composer{background:#fff;border-color:#ddd}
+body[data-theme="light"] .composer textarea{color:#222}
+body[data-theme="light"] .settings-panel{background:#fff;color:#222;border-color:#ddd}
+body[data-theme="light"] .settings-head{border-color:#e5e5e5}
+body[data-theme="light"] .theme-option{background:#f4f4f4;color:#222;border-color:#ddd}
+@media(max-width:900px){.settings-overlay{padding:12px}.settings-panel{border-radius:16px}}
