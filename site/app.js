@@ -38,7 +38,7 @@ const accentThemes={violet:['168,85,247','#a855f7'],white:['229,231,235','#e5e7e
 function setAccent(name){const t=accentThemes[name]||accentThemes.violet;document.documentElement.style.setProperty('--accent-rgb',t[0]);document.documentElement.style.setProperty('--accent',t[1]);colorGrid.querySelectorAll('.color-choice').forEach(b=>{const active=b.dataset.color===name;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});}
 function openSettings(){settingsBackdrop.hidden=false;profileMenu.hidden=true;profileMenuToggle.setAttribute('aria-expanded','false');closeMenu();settingsClose.focus()}
 function closeSettings(){settingsBackdrop.hidden=true;settingsOpen.focus()}
-profileMenuToggle.addEventListener('click',()=>{const opening=profileMenu.hidden;profileMenu.hidden=!opening;profileMenuToggle.setAttribute('aria-expanded',String(opening))});
+profileMenuToggle.addEventListener('click',()=>{const opening=profileMenu.hidden;profileMenu.hidden=!opening;profileMenuToggle.setAttribute('aria-expanded',String(opening));});
 settingsOpen.addEventListener('click',openSettings);
 document.addEventListener('click',e=>{if(!profileMenu.hidden&&!e.target.closest('.profile-area')){profileMenu.hidden=true;profileMenuToggle.setAttribute('aria-expanded','false')}});
 settingsClose.addEventListener('click',closeSettings);
