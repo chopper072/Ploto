@@ -13,6 +13,8 @@ class FakeTokenizer:
     def decode(self, ids, skip_special_tokens=True):
         self.decoded_ids = list(ids)
         return "نص تجريبي"
+    def token_to_id(self, token):
+        return {"[BOS]": 10, "[EOS]": 99}.get(token)
 
 
 class ThreeBrainTests(unittest.TestCase):
@@ -68,6 +70,18 @@ class ThreeBrainTests(unittest.TestCase):
         tokenizer = FakeTokenizer()
         brain = LinguisticBrain(tokenizer, lambda context, recent: 99, stop_token_ids=[99])
         brain.generate("اختبار", max_new_tokens=5)
+        self.assertEqual(tokenizer.decoded_ids, [])
+
+
+    def test_language_brain_uses_bos_and_automatic_eos(self):
+        tokenizer = FakeTokenizer()
+        observed = {}
+        def next_token(context, recent):
+            observed["context"] = list(context)
+            return 99
+        brain = LinguisticBrain(tokenizer, next_token)
+        brain.generate("اختبار", max_new_tokens=5)
+        self.assertEqual(observed["context"][0], 10)
         self.assertEqual(tokenizer.decoded_ids, [])
 
     def test_empty_message_rejected(self):
