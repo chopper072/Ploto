@@ -98,3 +98,9 @@ body[data-theme="light"] .theme-option{background:#f4f4f4;color:#222;border-colo
 @media(max-width:900px){.sidebar{position:fixed}}
 .profile-menu{position:fixed;left:12px;right:auto;bottom:76px;width:260px}
 @media(max-width:900px){.profile-menu{left:10px;right:auto;width:min(270px,calc(86vw - 20px))}}
+
+.profile-menu{max-height:min(72vh,620px);overflow-y:auto;overscroll-behavior:contain;direction:ltr;text-align:left}
+.profile-menu-user{direction:ltr;text-align:left}
+.profile-menu>button{direction:ltr;text-align:left;justify-content:flex-start}
+.profile-menu>button>span:first-child{flex:0 0 19px}
+.profile-menu>button>span:last-child{flex:1}
