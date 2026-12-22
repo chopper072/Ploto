@@ -12,6 +12,7 @@ class FakeTokenizer:
     def token_to_id(self, token):
         return {"[BOS]": 1, "[EOS]": 2}.get(token)
     def encode(self, text):
+        self.encoded_texts = getattr(self, "encoded_texts", []) + [text]
         return FakeEncoding([3 + (ord(char) % 200) for char in text])
 
 
@@ -56,6 +57,16 @@ class PlotoSFTTrainerTests(unittest.TestCase):
         trained = sum(value != -100 for value in item["labels"])
         self.assertGreater(masked, 1)
         self.assertGreater(trained, 1)
+
+
+    def test_uses_full_multi_turn_prompt_without_extra_prefix(self):
+        tokenizer = FakeTokenizer()
+        prompt = "المستخدم: مرحبا\\nPLOTO: أهلا\\nالمستخدم: كيف حالك؟\\nPLOTO:"
+        build_sft_examples(
+            [{"instruction": "محادثة", "prompt": prompt, "response": "أنا بخير"}],
+            tokenizer,
+        )
+        self.assertEqual(tokenizer.encoded_texts[0], prompt)
 
     def test_skips_empty_instruction_or_response(self):
         examples = build_sft_examples(
