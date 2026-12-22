@@ -164,7 +164,7 @@ def main():
         "special_tokens": special_ids,
         "training_file": str(data_path),
         "training_records": records,
-        "extra_jsonl_files": args.extra_jsonl,\n        "extra_jsonl_files": args.extra_jsonl,
+        "extra_jsonl_files": args.extra_jsonl,
         "round_trip_tests": len(DEFAULT_TESTS),
         "round_trip_passed": True,
         "normalization": "none",
