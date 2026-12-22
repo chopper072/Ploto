@@ -27,7 +27,6 @@ document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',(
 renderHistory();
 
 const profileSettings=document.getElementById('profileSettings');
-const profileMenu=document.getElementById('profileMenu');
 const settingsScreen=document.getElementById('settingsScreen');
 const conversation=document.getElementById('conversation');
 const composerArea=document.querySelector('.composer-area');
