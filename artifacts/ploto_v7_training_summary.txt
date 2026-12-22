@@ -1,0 +1,9 @@
+PLOTO V7 INITIAL TRAINING REPORT
+Status: completed
+Steps: 1000
+Tokens: 7666872
+Vocabulary: 16000
+Parameters: 16988160
+Final training loss: 6.433216571807861
+Final validation loss: 6.974589157104492
+Elapsed seconds: 41.2
