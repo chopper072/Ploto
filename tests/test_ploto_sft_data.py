@@ -34,7 +34,10 @@ class PlotoSFTDataTests(unittest.TestCase):
         rows = [{"instruction": "سؤال", "response": "جواب"}]
         with tempfile.TemporaryDirectory() as directory:
             path = write_jsonl(rows, Path(directory) / "data.jsonl")
-            loaded = json.loads(path.read_text(encoding="utf-8"))
+            loaded = [
+                json.loads(line)
+                for line in path.read_text(encoding="utf-8").splitlines()
+            ]
             self.assertEqual(loaded, rows)
 
 
