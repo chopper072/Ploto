@@ -26,12 +26,12 @@ input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventD
 document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit()}));
 renderHistory();
 
-const settingsBtn=document.getElementById('settingsBtn');
+const profileSettings=document.getElementById('profileSettings');
 const settingsOverlay=document.getElementById('settingsOverlay');
 const closeSettings=document.getElementById('closeSettings');
 function openSettings(){settingsOverlay.classList.add('show');settingsOverlay.setAttribute('aria-hidden','false');closeMenu()}
 function hideSettings(){settingsOverlay.classList.remove('show');settingsOverlay.setAttribute('aria-hidden','true')}
-settingsBtn.addEventListener('click',openSettings);
+profileSettings.addEventListener('click',openSettings);
 closeSettings.addEventListener('click',hideSettings);
 settingsOverlay.addEventListener('click',e=>{if(e.target===settingsOverlay)hideSettings()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSettings()});
