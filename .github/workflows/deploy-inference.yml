@@ -2,19 +2,6 @@ name: Deploy PLOTO inference API
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "ploto_api.py"
-      - "ploto_brains_v1.py"
-      - "ploto_answer_engine_v14.py"
-      - "Dockerfile"
-      - "requirements-inference.txt"
-      - ".github/workflows/deploy-inference.yml"
-      - "artifacts/ploto_v7_checkpoint.pt"
-      - "artifacts/ploto_tokenizer_v2.json"
-      - "artifacts/wiki_embeddings_v2.npy"
-      - "artifacts/wiki_chunks_v2.json"
 
 permissions:
   contents: read
