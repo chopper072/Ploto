@@ -30,6 +30,17 @@ class PlotoSFTDataTests(unittest.TestCase):
         result = prepare_examples(rows, max_examples=10)
         self.assertEqual(len(result), 2)
 
+
+    def test_accepts_algerian_arabic_code(self):
+        item = normalize_record({
+            "inputs": "واش راك اليوم؟",
+            "targets": "راني بخير، شكرا.",
+            "language": "arq",
+            "_source": "CohereLabs/aya_collection_language_split/algerian_arabic",
+        })
+        self.assertEqual(item["language_code"], "arq")
+        self.assertIn("algerian_arabic", item["source"])
+
     def test_writes_jsonl(self):
         rows = [{"instruction": "سؤال", "response": "جواب"}]
         with tempfile.TemporaryDirectory() as directory:
