@@ -25,10 +25,3 @@ input.addEventListener('input',()=>{input.style.height='auto';input.style.height
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
 document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit()}));
 renderHistory();
-
-
-// Edge glow palette; keep the user's selection on this device.
-const edgeColor=document.getElementById('edgeColor');
-const edgeThemes={violet:['168,85,247','#a855f7'],white:['235,235,235','#ebebeb'],blue:['59,130,246','#3b82f6'],cyan:['34,211,238','#22d3ee'],green:['34,197,94','#22c55e'],mint:['52,211,153','#34d399'],yellow:['250,204,21','#facc15'],orange:['249,115,22','#f97316'],red:['239,68,68','#ef4444'],pink:['236,72,153','#ec4899']};
-function applyEdgeTheme(name){const t=edgeThemes[name]||edgeThemes.violet;document.documentElement.style.setProperty('--glow-rgb',t[0]);document.documentElement.style.setProperty('--glow',t[1]);if(edgeColor)edgeColor.value=edgeThemes[name]?name:'violet';}
-if(edgeColor){let saved='violet';try{saved=localStorage.getItem('ploto-edge-theme')||'violet'}catch(e){}applyEdgeTheme(saved);edgeColor.addEventListener('change',()=>{applyEdgeTheme(edgeColor.value);try{localStorage.setItem('ploto-edge-theme',edgeColor.value)}catch(e){}});}
