@@ -47,3 +47,15 @@
 .color-choice.selected i{box-shadow:0 0 0 3px #202020,0 0 0 5px var(--accent),0 0 15px var(--accent)}
 .settings-foot{border-top:1px solid #343434;padding-top:14px;color:#858585;font-size:10px}
 @media(max-width:720px){.settings-panel{padding:18px;border-radius:18px}.color-grid{gap:7px}.color-choice{font-size:9px;padding:10px 1px}.settings-backdrop{padding:12px}}
+
+
+/* ChatGPT-style account menu at the bottom of the sidebar */
+.profile-area{position:relative;margin-top:auto}
+.side-bottom.profile-trigger{width:100%;margin-top:0;border:0;border-top:1px solid #303030;background:transparent;text-align:right;color:inherit;font:inherit;cursor:pointer;border-radius:10px;padding:14px 5px 5px}
+.side-bottom.profile-trigger:hover{background:#242424}
+.profile-menu{position:absolute;bottom:calc(100% + 9px);right:0;left:0;z-index:20;padding:7px;border:1px solid #3b3b3b;border-radius:13px;background:#252525;box-shadow:0 12px 35px #0008}
+.profile-menu[hidden]{display:none}
+.profile-menu-item{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:#eee;text-align:right;font:inherit;font-size:13px;cursor:pointer}
+.profile-menu-item:hover{background:#353535}
+.profile-menu-item span{font-size:18px;color:#aaa;width:20px;text-align:center}
+@media(max-width:720px){.profile-menu{right:0;left:0}}
