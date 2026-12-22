@@ -65,7 +65,7 @@ body{min-height:100vh;min-height:100dvh}
 body[data-theme="light"]{--bg:#f7f7f8;--side:#fff;--panel:#eee;--line:#ddd;--text:#222;--muted:#666;--hover:#eee;color:#222;background:#f7f7f8}
 body[data-theme="light"] .main,body[data-theme="light"] .layout{background:#f7f7f8;color:#222}
 body[data-theme="light"] .sidebar{background:#fff;border-color:#e5e5e5}
-body[data-theme="light"] .brand,body[data-theme="light"] .new-chat,body[data-theme="light"] .settings-btn,body[data-theme="light"] .welcome h1{color:#222}
+body[data-theme="light"] .brand,body[data-theme="light"] .new-chat,body[data-theme="light"] .side-bottom.profile-trigger,body[data-theme="light"] .welcome h1{color:#222}
 body[data-theme="light"] .new-chat,body[data-theme="light"] .composer{background:#fff;border-color:#ddd}
 body[data-theme="light"] .composer textarea{color:#222}
 body[data-theme="light"] .settings-panel{background:#fff;color:#222;border-color:#ddd}
