@@ -50,7 +50,22 @@ settingsBack.addEventListener('click',closeSettings);
 document.addEventListener('click',event=>{
   ;
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeProfileMenu();if(!settingsScreen.hidden)closeSettings()}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!settingsScreen.hidden)closeSettings()});
+const settingsSearch=document.getElementById('settingsSearch');
+settingsSearch.addEventListener('input',()=>{
+  const q=settingsSearch.value.trim().toLowerCase();
+  settingsScreen.querySelectorAll('[data-profile-action]').forEach(item=>{
+    item.hidden=q!==''&&!item.textContent.toLowerCase().includes(q);
+  });
+});
+document.getElementById('settingsInfo').addEventListener('click',()=>{
+  let notice=document.getElementById('profileNotice');
+  if(!notice){notice=document.createElement('div');notice.id='profileNotice';notice.className='profile-notice';document.body.append(notice)}
+  notice.textContent='PLOTO AI settings';
+  notice.classList.add('show');
+  clearTimeout(window.plotoNoticeTimer);
+  window.plotoNoticeTimer=setTimeout(()=>notice.classList.remove('show'),2200);
+});
 settingsScreen.querySelectorAll('[data-profile-action]').forEach(button=>button.addEventListener('click',()=>{
   const messages={
     account:'Account: ستتوفر تفاصيل الحساب عند إضافة نظام تسجيل الدخول.',
