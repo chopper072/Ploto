@@ -1,0 +1,55 @@
+import unittest
+
+from ploto_sft_trainer import build_sft_examples
+
+
+class FakeEncoding:
+    def __init__(self, ids):
+        self.ids = ids
+
+
+class FakeTokenizer:
+    def token_to_id(self, token):
+        return {"[BOS]": 1, "[EOS]": 2}.get(token)
+    def encode(self, text):
+        return FakeEncoding([3 + (ord(char) % 200) for char in text])
+
+
+class PlotoSFTTrainerTests(unittest.TestCase):
+    def test_masks_prompt_and_trains_on_answer_and_eos(self):
+        tokenizer = FakeTokenizer()
+        examples = build_sft_examples(
+            [{"instruction": "اشرح الماء", "response": "الماء سائل"}],
+            tokenizer,
+            max_seq_len=128,
+        )
+        self.assertEqual(len(examples), 1)
+        example = examples[0]
+        labels = example["labels"]
+        self.assertIn(-100, labels)
+        self.assertTrue(any(value != -100 for value in labels))
+        self.assertEqual(labels[-1], 2)
+
+    def test_rejects_missing_special_tokens(self):
+        class MissingTokens:
+            def token_to_id(self, token):
+                return None
+            def encode(self, text):
+                return FakeEncoding([3, 4])
+        with self.assertRaises(ValueError):
+            build_sft_examples(
+                [{"instruction": "سؤال", "response": "جواب"}],
+                MissingTokens(),
+            )
+
+    def test_skips_empty_instruction_or_response(self):
+        examples = build_sft_examples(
+            [{"instruction": "", "response": "جواب"},
+             {"instruction": "سؤال", "response": ""}],
+            FakeTokenizer(),
+        )
+        self.assertEqual(examples, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
