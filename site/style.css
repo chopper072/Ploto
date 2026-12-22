@@ -7,18 +7,3 @@
 .conversation{width:min(768px,calc(100% - 40px));padding-top:24px}.welcome{max-width:700px;margin:auto}.welcome-mark,.welcome>p,.suggestions{display:none!important}.welcome h1{font-size:clamp(26px,4vw,34px);font-weight:600;margin:0 0 26px}
 .composer-area{width:min(768px,calc(100% - 40px));padding-bottom:22px}.composer{border-radius:26px;padding:12px 15px 10px;background:#303030;border-color:#414141}.composer textarea{min-height:42px}
 @media(max-width:720px){.sidebar{right:auto;left:0;transform:translateX(-105%);border-right:1px solid #292929;border-left:0}.sidebar.open{transform:translateX(0)}.conversation{width:calc(100% - 26px)}.welcome h1{font-size:25px}.composer-area{width:calc(100% - 22px)}.topbar{direction:ltr}}
-
-/* Subtle violet edge lighting */
-.composer{
-  border:1px solid rgba(166,112,255,.72);
-  box-shadow:0 0 0 1px rgba(142,86,255,.12),0 0 14px rgba(145,82,255,.22),0 0 32px rgba(145,82,255,.10);
-  transition:border-color .2s ease,box-shadow .2s ease;
-}
-.composer:focus-within{
-  border-color:#b58aff;
-  box-shadow:0 0 0 1px rgba(181,138,255,.28),0 0 18px rgba(153,99,255,.38),0 0 42px rgba(153,99,255,.17);
-}
-.new-chat:hover,.suggestion:hover{
-  border-color:rgba(166,112,255,.55);
-  box-shadow:0 0 12px rgba(145,82,255,.12);
-}
