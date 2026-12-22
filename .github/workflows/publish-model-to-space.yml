@@ -1,0 +1,89 @@
+name: Publish trained PLOTO model to Hugging Face Space
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out PLOTO
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download the latest successful Kaggle model output
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$KAGGLE_API_TOKEN" ]; then
+            echo "::error::KAGGLE_API_TOKEN is missing from repository Actions secrets."
+            exit 1
+          fi
+          python -m pip install --upgrade kaggle
+          mkdir -p kaggle_model_output artifacts
+          kaggle kernels output plotoai/notebook09fe46e217 -p kaggle_model_output --force
+          python - <<'PY'
+          from pathlib import Path
+          import shutil
+          source = Path("kaggle_model_output")
+          target = Path("artifacts")
+          names = [
+              "ploto_v7_checkpoint.pt",
+              "ploto_tokenizer_v2.json",
+              "wiki_embeddings_v2.npy",
+              "wiki_chunks_v2.json",
+          ]
+          for name in names:
+              matches = [p for p in source.rglob(name) if p.is_file()]
+              if not matches:
+                  raise SystemExit(f"Required model asset is missing from Kaggle output: {name}")
+              chosen = max(matches, key=lambda p: p.stat().st_mtime)
+              destination = target / name
+              destination.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(chosen, destination)
+              print(f"Prepared {name}: {destination.stat().st_size:,} bytes")
+          PY
+
+      - name: Upload model and API to public Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Add HF_TOKEN to repository Actions secrets. The token needs permission to create and write Spaces."
+            exit 1
+          fi
+          python -m pip install --upgrade huggingface_hub
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          repo_id = "plotoai/ploto-inference"
+          api.create_repo(repo_id=repo_id, repo_type="space", space_sdk="docker", exist_ok=True, private=False)
+          api.upload_folder(
+              repo_id=repo_id,
+              repo_type="space",
+              folder_path=".",
+              ignore_patterns=[
+                  ".git/**", ".github/**", "site/**", "tests/**",
+                  "*.ipynb", "kaggle_kernel/**", "kaggle_model_output/**",
+                  "artifacts/*.jsonl", "artifacts/*.txt",
+                  "artifacts/ploto_v7_training_report.json",
+                  "artifacts/ploto_v7_generation_test.json",
+                  "artifacts/ploto_v7_sft_report.json",
+                  "artifacts/ploto_multilingual_sft_data_report.json",
+                  "artifacts/ploto_three_brain_smoke_test.json",
+              ],
+              commit_message="Publish trained PLOTO V7 model and inference API",
+          )
+          print("Published PLOTO API and trained assets.")
+          PY
