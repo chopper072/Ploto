@@ -92,9 +92,9 @@ class PLOTOBrain:
         if not isinstance(message, str) or not message.strip():
             raise ValueError("message must be non-empty")
         message = message.strip()
-        self.conversation.add_user(message)
         is_knowledge_question = any(cue in message for cue in self.KNOWLEDGE_CUES)
         if is_knowledge_question:
+            self.conversation.add_user(message)
             result = self.knowledge.answer(message)
             if result.get("grounded") and result.get("answer"):
                 response = result["answer"]
@@ -107,6 +107,7 @@ class PLOTOBrain:
                 route = "language_after_knowledge_abstention"
         else:
             prompt = self.conversation.build_prompt(message, self.system_instruction)
+            self.conversation.add_user(message)
             response = self.language.generate(prompt, max_new_tokens=max_new_tokens)
             route = "conversation"
         self.conversation.add_assistant(response)
