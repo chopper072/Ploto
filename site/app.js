@@ -33,6 +33,7 @@ const composerArea=document.querySelector('.composer-area');
 const settingsBack=document.getElementById('settingsBack');
 function closeProfileMenu(){profileSettings.setAttribute('aria-expanded','false')}
 function openSettings(){
+  document.body.classList.add('settings-open');
   closeMenu();
   closeProfileMenu();
   conversation.hidden=true;
@@ -41,6 +42,7 @@ function openSettings(){
   settingsScreen.scrollTop=0;
 }
 function closeSettings(){
+  document.body.classList.remove('settings-open');
   settingsScreen.hidden=true;
   conversation.hidden=false;
   composerArea.hidden=false;
