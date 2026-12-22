@@ -84,7 +84,8 @@ def main():
         help="Output tokenizer JSON path",
     )
     parser.add_argument("--vocab-size", type=int, default=16000)
-    parser.add_argument("--min-frequency", type=int, default=2)\n    parser.add_argument("--extra-jsonl", action="append", default=[], help="Optional multilingual instruction JSONL; may be repeated.")
+    parser.add_argument("--min-frequency", type=int, default=2)
+    parser.add_argument("--extra-jsonl", action="append", default=[], help="Optional multilingual instruction JSONL; may be repeated.")
     args = parser.parse_args()
 
     data_path = Path(args.data)
