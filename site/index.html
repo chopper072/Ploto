@@ -20,7 +20,7 @@
     <div class="history-list" id="historyList"><div class="empty-history">لا توجد محادثات بعد</div></div>
     <div class="side-bottom">
       <div class="profile-mark">P</div><div class="profile-copy"><b>PLOTO AI</b><small>الإصدار 1.5R</small></div>
-      <span class="more">···</span>
+      <button class="settings-btn" id="settingsBtn" type="button"><span aria-hidden="true">⚙</span> الإعدادات</button>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
@@ -47,6 +47,19 @@
     </div>
   </main>
 </div>
+  <div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
+    <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <header class="settings-head"><h2 id="settingsTitle">الإعدادات</h2><button class="icon-btn" id="closeSettings" type="button" aria-label="إغلاق الإعدادات">×</button></header>
+      <div class="settings-section">
+        <h3>المظهر</h3>
+        <p>اختر مظهر PLOTO AI</p>
+        <div class="theme-options">
+          <button type="button" class="theme-option active" data-theme-choice="dark">داكن</button>
+          <button type="button" class="theme-option" data-theme-choice="light">فاتح</button>
+        </div>
+      </div>
+    </section>
+  </div>
 <script src="./app.js"></script>
 </body>
 </html>
