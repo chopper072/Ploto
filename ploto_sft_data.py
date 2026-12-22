@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Prepare a small Arabic instruction-tuning corpus from the Apache-2.0 Aya dataset.
+"""Prepare a capped Arabic SFT corpus from Aya and SmolKalam sources.
 
-The loader streams records and keeps only explicitly selected Arabic language codes.
-No model weights or third-party model APIs are used.
+The loader streams selected Standard, Moroccan, and Algerian Arabic examples,
+plus multi-turn Arabic conversation turns. No model APIs are used.
 """
 import argparse
 import json
