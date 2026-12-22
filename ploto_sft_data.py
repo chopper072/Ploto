@@ -20,6 +20,30 @@ def pair(row, source):
     answer = clean(row.get("targets") or row.get("response") or row.get("output"))
     if not code or len(question) < 3 or len(answer) < 3 or question.casefold() == answer.casefold(): return None
     return {"instruction":question,"response":answer,"language_code":code,"source":source}
+def normalize_record(record, allowed_codes=("arb", "ary", "arq")):
+    item = pair(record, clean(record.get("_source") or AYA) if isinstance(record, dict) else AYA)
+    if item is None or item["language_code"] not in set(allowed_codes):
+        return None
+    return {"instruction": item["instruction"], "response": item["response"],
+            "language_code": item["language_code"], "source": item["source"]}
+
+def prepare_examples(records, max_examples=12000, allowed_codes=("arb", "ary", "arq")):
+    result, seen = [], set()
+    for row in records:
+        item = normalize_record(row, allowed_codes)
+        if item is None: continue
+        key = item["instruction"].casefold()
+        if key in seen: continue
+        seen.add(key); result.append(item)
+        if len(result) >= max(1, int(max_examples)): break
+    return result
+
+def write_jsonl(examples, path):
+    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as stream:
+        for item in examples: stream.write(json.dumps(item, ensure_ascii=False) + "\\n")
+    return path
+
 def conversation_pairs(rows, limit):
     count=0
     for row in rows:
