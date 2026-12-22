@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from ploto_sft_data import normalize_record, prepare_examples, write_jsonl
+from ploto_sft_data import normalize_record, prepare_examples, write_jsonl, iter_conversation_pairs
 
 
 class PlotoSFTDataTests(unittest.TestCase):
@@ -40,6 +40,23 @@ class PlotoSFTDataTests(unittest.TestCase):
         })
         self.assertEqual(item["language_code"], "arq")
         self.assertIn("algerian_arabic", item["source"])
+
+
+    def test_multi_turn_conversations_preserve_previous_turns(self):
+        rows = [{
+            "messages": [
+                {"role": "user", "content": "مرحبا"},
+                {"role": "assistant", "content": "أهلا بك"},
+                {"role": "user", "content": "كيف حالك؟"},
+                {"role": "assistant", "content": "أنا بخير"},
+            ]
+        }]
+        pairs = list(iter_conversation_pairs(rows, max_examples=10))
+        self.assertEqual(len(pairs), 2)
+        self.assertIn("المستخدم: مرحبا", pairs[1]["prompt"])
+        self.assertIn("PLOTO: أهلا بك", pairs[1]["prompt"])
+        self.assertIn("المستخدم: كيف حالك؟", pairs[1]["prompt"])
+        self.assertEqual(pairs[1]["response"], "أنا بخير")
 
     def test_writes_jsonl(self):
         rows = [{"instruction": "سؤال", "response": "جواب"}]
