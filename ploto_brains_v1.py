@@ -94,17 +94,18 @@ class PLOTOBrain:
         message = message.strip()
         is_knowledge_question = any(cue in message for cue in self.KNOWLEDGE_CUES)
         if is_knowledge_question:
-            self.conversation.add_user(message)
             result = self.knowledge.answer(message)
             if result.get("grounded") and result.get("answer"):
                 response = result["answer"]
                 route = "knowledge"
             else:
+                # Build before appending this turn, so the current user message appears once.
                 prompt = self.conversation.build_prompt(
                     message, self.system_instruction + " لا تخترع معلومات؛ صرّح عندما لا تعرف."
                 )
                 response = self.language.generate(prompt, max_new_tokens=max_new_tokens)
                 route = "language_after_knowledge_abstention"
+            self.conversation.add_user(message)
         else:
             prompt = self.conversation.build_prompt(message, self.system_instruction)
             self.conversation.add_user(message)
