@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 
-from ploto_answer_engine_v14 import ploto_answer_v14, ploto_retrieve_v14
+from ploto_answer_engine_v14 import ploto_answer_v14, ploto_retrieve_v14, _tokens
 
 
 class FakeEmbeddingModel:
@@ -42,6 +42,10 @@ class PlotoAnswerEngineV14Tests(unittest.TestCase):
     def test_mismatched_index_raises(self):
         with self.assertRaises(ValueError):
             ploto_retrieve_v14("سؤال", self.model, self.embeddings, self.chunks[:1])
+
+
+    def test_arabic_hamza_and_diacritics_are_normalized(self):
+        self.assertEqual(_tokens("أَحْمَد"), _tokens("احمد"))
 
     def test_empty_question_raises(self):
         with self.assertRaises(ValueError):
