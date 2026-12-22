@@ -59,3 +59,19 @@
 .profile-menu-item:hover{background:#353535}
 .profile-menu-item span{font-size:18px;color:#aaa;width:20px;text-align:center}
 @media(max-width:720px){.profile-menu{right:0;left:0}}
+
+
+/* Make the account/settings entry unmistakably visible at the bottom-left,
+   matching the familiar ChatGPT sidebar placement. */
+.sidebar{position:relative}
+.profile-area{display:flex;flex-direction:column;width:100%;margin-top:auto;padding-top:10px}
+.side-bottom.profile-trigger{display:flex!important;align-items:center;gap:10px;width:100%;min-height:54px;margin:0;padding:9px 8px;border:0;border-radius:10px;background:transparent;cursor:pointer;text-align:right}
+.side-bottom.profile-trigger:hover,.side-bottom.profile-trigger[aria-expanded="true"]{background:#262626}
+.profile-mark{flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#3b3b3b;border:1px solid #555}
+.profile-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
+.profile-copy b{font-size:12px;color:#eee}
+.profile-copy small{font-size:10px;color:#929292}
+.profile-menu{position:absolute;bottom:calc(100% + 8px);left:0;right:auto;width:236px;max-width:calc(100% + 0px);z-index:60;padding:7px;border:1px solid #414141;border-radius:14px;background:#252525;box-shadow:0 14px 42px #0009}
+.profile-menu-item{min-height:42px;justify-content:flex-start;direction:rtl;text-align:right;font-size:13px}
+.profile-menu-item span{color:#b9b9b9}
+@media(max-width:720px){.profile-menu{left:0;right:auto;width:236px}}
