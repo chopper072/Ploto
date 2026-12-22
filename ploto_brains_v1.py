@@ -8,12 +8,14 @@ from typing import Callable, Optional
 
 
 class LinguisticBrain:
-    def __init__(self, tokenizer, next_token: Callable, max_context_tokens: int = 512):
+    def __init__(self, tokenizer, next_token: Callable, max_context_tokens: int = 512,
+                 stop_token_ids=()):
         if tokenizer is None or not callable(next_token):
             raise ValueError("tokenizer and next_token callback are required")
         self.tokenizer = tokenizer
         self.next_token = next_token
-        self.max_context_tokens = int(max_context_tokens)
+        self.max_context_tokens = max(1, int(max_context_tokens))
+        self.stop_token_ids = set(int(token_id) for token_id in stop_token_ids)
 
     def generate(self, prompt: str, max_new_tokens: int = 96, stop_ids=()):
         if not isinstance(prompt, str) or not prompt.strip():
@@ -22,14 +24,15 @@ class LinguisticBrain:
         if not ids:
             return ""
         generated = list(ids)
-        stop_ids = set(stop_ids)
+        stop_ids = self.stop_token_ids | {int(token_id) for token_id in stop_ids}
         for _ in range(max(1, int(max_new_tokens))):
             context = generated[-self.max_context_tokens:]
             token_id = int(self.next_token(context, generated[-64:]))
             if token_id in stop_ids:
                 break
             generated.append(token_id)
-        return self.tokenizer.decode(generated, skip_special_tokens=True)
+        # Decode only newly generated tokens; never echo the full conversation prompt.
+        return self.tokenizer.decode(generated[len(ids):], skip_special_tokens=True).strip()
 
 
 class ConversationBrain:
