@@ -7,7 +7,9 @@ class FakeEncoding:
 
 
 class FakeTokenizer:
-    def encode(self, text): return FakeEncoding([1, 2])
+    def encode(self, text):
+        self.last_prompt = text
+        return FakeEncoding([1, 2])
     def decode(self, ids, skip_special_tokens=True): return "نص تجريبي"
 
 
@@ -43,6 +45,15 @@ class ThreeBrainTests(unittest.TestCase):
         brain = PLOTOBrain(language, ConversationBrain(), knowledge)
         result = brain.respond("لماذا؟")
         self.assertEqual(result["route"], "language_after_knowledge_abstention")
+
+
+    def test_knowledge_abstention_does_not_duplicate_current_message(self):
+        tokenizer = FakeTokenizer()
+        language = LinguisticBrain(tokenizer, lambda context, recent: 3)
+        knowledge = KnowledgeBrain(lambda q: {"answer": "", "grounded": False, "evidence": []})
+        brain = PLOTOBrain(language, ConversationBrain(), knowledge)
+        brain.respond("لماذا؟")
+        self.assertEqual(tokenizer.last_prompt.count("المستخدم: لماذا؟"), 1)
 
     def test_empty_message_rejected(self):
         brain = ConversationBrain()
