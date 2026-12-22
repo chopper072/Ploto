@@ -61,7 +61,7 @@ class PlotoSFTTrainerTests(unittest.TestCase):
 
     def test_uses_full_multi_turn_prompt_without_extra_prefix(self):
         tokenizer = FakeTokenizer()
-        prompt = "المستخدم: مرحبا\\nPLOTO: أهلا\\nالمستخدم: كيف حالك؟\\nPLOTO:"
+        prompt = "المستخدم: مرحبا\nPLOTO: أهلا\nالمستخدم: كيف حالك؟\nPLOTO:"
         build_sft_examples(
             [{"instruction": "محادثة", "prompt": prompt, "response": "أنا بخير"}],
             tokenizer,
