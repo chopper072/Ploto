@@ -1,210 +1,91 @@
 #!/usr/bin/env python3
-"""Prepare a capped Arabic SFT corpus from Aya and SmolKalam sources.
-
-The loader streams selected Standard, Moroccan, and Algerian Arabic examples,
-plus multi-turn Arabic conversation turns. No model APIs are used.
-"""
-import argparse
-import json
-import re
+"""Build a balanced multilingual PLOTO instruction corpus from Aya plus Arabic dialogue data."""
+import argparse, json, math, re
 from pathlib import Path
-from typing import Iterable
+from collections import Counter, defaultdict
 
-DEFAULT_DATASET = "CohereLabs/aya_dataset"
-ALGERIAN_DATASET = "CohereLabs/aya_collection_language_split/algerian_arabic"
-SMOLKALAM_DATASET = "AdaMLLab/smolkalam-arabic-conversational-sft"
-SMOLKALAM_CONFIG = "smoltalk_smollm3_everyday_conversations_no_think"
-ALGERIAN_TRAIN_URL = (
-    "https://huggingface.co/datasets/CohereLabs/aya_collection_language_split/"
-    "resolve/main/algerian_arabic/train-00000-of-00001.parquet"
-)
-DEFAULT_LANGUAGE_CODES = ("arb", "ary", "arq")
-
-
-def normalize_record(record, allowed_codes=DEFAULT_LANGUAGE_CODES):
-    """Convert one Aya record to a clean user/assistant instruction pair."""
-    if not isinstance(record, dict):
-        return None
-    code = str(record.get("language_code") or record.get("language") or "").strip().lower()
-    if code not in set(allowed_codes):
-        return None
-    instruction = re.sub(r"\s+", " ", str(record.get("inputs", "")).strip())
-    response = re.sub(r"\s+", " ", str(record.get("targets", "")).strip())
-    if len(instruction) < 3 or len(response) < 3:
-        return None
-    if instruction.casefold() == response.casefold():
-        return None
-    return {
-        "instruction": instruction,
-        "response": response,
-        "language_code": code,
-        "source": str(record.get("_source", DEFAULT_DATASET)),
-    }
-
-
-
-def iter_conversation_pairs(records: Iterable[dict], max_examples=2000):
-    """Turn multi-turn Arabic conversations into context-aware assistant targets."""
-    produced = 0
-    for record in records:
-        messages = record.get("messages", []) if isinstance(record, dict) else []
-        history = []
-        for message in messages:
-            if not isinstance(message, dict):
-                continue
-            role = str(message.get("role", "")).strip().lower()
-            content = re.sub(r"\s+", " ", str(message.get("content", "")).strip())
-            if role == "assistant" and content and any(item[0] == "user" for item in history):
-                context = history[-6:]
-                lines = []
-                for previous_role, previous_content in context:
-                    label = "المستخدم" if previous_role == "user" else "PLOTO"
-                    lines.append(label + ": " + previous_content)
-                prompt = "\n".join(lines) + "\nPLOTO:"
-                yield {
-                    "instruction": "محادثة متعددة الأدوار",
-                    "prompt": prompt,
-                    "response": content,
-                    "language_code": "arb",
-                    "source": SMOLKALAM_DATASET + "/" + SMOLKALAM_CONFIG,
-                }
-                produced += 1
-                if produced >= max(1, int(max_examples)):
-                    return
-            if role in ("user", "assistant") and content:
-                history.append((role, content))
-
-
-def prepare_examples(records: Iterable[dict], max_examples=12000,
-                     allowed_codes=DEFAULT_LANGUAGE_CODES):
-    """Stream, filter, and deduplicate Arabic instruction pairs."""
-    seen = set()
-    output = []
-    for record in records:
-        item = normalize_record(record, allowed_codes=allowed_codes)
-        if item is None:
-            continue
-        key = item["instruction"].casefold()
-        if key in seen:
-            continue
-        seen.add(key)
-        output.append(item)
-        if len(output) >= max(1, int(max_examples)):
-            break
-    return output
-
-
-def write_jsonl(examples, path):
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as stream:
-        for item in examples:
-            stream.write(json.dumps(item, ensure_ascii=False) + "\n")
-    return path
-
-
+AYA = "CohereLabs/aya_dataset"
+ALGERIAN_URL = "https://huggingface.co/datasets/CohereLabs/aya_collection_language_split/resolve/main/algerian_arabic/train-00000-of-00001.parquet"
+SMOL = "AdaMLLab/smolkalam-arabic-conversational-sft"
+SMOL_CONFIG = "smoltalk_smollm3_everyday_conversations_no_think"
+# Include common global languages and documented Arabic varieties; Aya's other
+# language codes are accepted automatically rather than being restricted here.
+PRIORITY_CODES = {"arb","arq","arz","apc","ars","ary","acm","acq","ajp","eng","fra","spa","deu","por","ita","rus","zho","jpn","kor","hin","tur","urd","ind","vie","tha","ben","swh","nld","pol","ukr","pes","heb","ell","swe","dan","fin","nor","ron","hun","ces"}
+def clean(value):
+    return re.sub(r"\s+", " ", str(value or "")).strip()
+def pair(row, source):
+    if not isinstance(row, dict): return None
+    code = clean(row.get("language_code") or row.get("language")).lower()
+    question = clean(row.get("inputs") or row.get("instruction") or row.get("prompt"))
+    answer = clean(row.get("targets") or row.get("response") or row.get("output"))
+    if not code or len(question) < 3 or len(answer) < 3 or question.casefold() == answer.casefold(): return None
+    return {"instruction":question,"response":answer,"language_code":code,"source":source}
+def conversation_pairs(rows, limit):
+    count=0
+    for row in rows:
+        history=[]
+        for msg in row.get("messages",[]) if isinstance(row,dict) else []:
+            if not isinstance(msg,dict): continue
+            role=clean(msg.get("role")).lower(); content=clean(msg.get("content"))
+            if role=="assistant" and content and any(r=="user" for r,_ in history):
+                prompt="\n".join(("المستخدم" if r=="user" else "PLOTO")+": "+v for r,v in history[-6:])+"\nPLOTO:"
+                yield {"instruction":"multi-turn conversation","prompt":prompt,"response":content,"language_code":"arb","source":SMOL+"/"+SMOL_CONFIG}
+                count+=1
+                if count>=limit:return
+            if role in ("user","assistant") and content: history.append((role,content))
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", default="artifacts/ploto_aya_arabic_sft.jsonl")
-    parser.add_argument("--max-examples", type=int, default=12000)
-    parser.add_argument("--language-codes", default="arb,ary,arq")
-    args = parser.parse_args()
-
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--output",default="artifacts/ploto_multilingual_sft.jsonl")
+    ap.add_argument("--max-examples",type=int,default=30000)
+    ap.add_argument("--per-language-cap",type=int,default=600)
+    args=ap.parse_args()
+    from datasets import load_dataset
+    cap=max(50,args.per_language_cap)
+    buckets=defaultdict(list); seen=defaultdict(set); discovered=set()
+    print("Streaming Aya multilingual corpus; balancing by language code.")
+    stream=load_dataset(AYA,split="train",streaming=True)
+    for index,row in enumerate(stream):
+        item=pair(row,AYA)
+        if item:
+            code=item["language_code"]; discovered.add(code)
+            key=item["instruction"].casefold()
+            if len(buckets[code])<cap and key not in seen[code]:
+                seen[code].add(key); buckets[code].append(item)
+        if index and index%25000==0:
+            print("Scanned",index,"rows; language codes:",len(discovered),"examples:",sum(map(len,buckets.values())))
+        if len(discovered)>=60 and all(len(buckets[c])>=cap for c in discovered): break
+        if index>=600000: break
+    # Add separately sourced Algerian examples; retain provenance and dialect code.
     try:
-        from datasets import load_dataset
-    except ImportError as exc:
-        raise SystemExit("Install the 'datasets' package first: pip install datasets") from exc
-
-    codes = tuple(code.strip().lower() for code in args.language_codes.split(",") if code.strip())
-    if not codes:
-        raise SystemExit("At least one language code is required.")
-
-    print("Streaming Apache-2.0 Aya human-annotated Arabic instruction data...")
-    stream = load_dataset(DEFAULT_DATASET, split="train", streaming=True)
-    human_examples = prepare_examples(stream, min(max(1, args.max_examples * 2 // 3), 10000), codes)
-
-    # Add a small Algerian-Arabic slice from Aya Collection. This split is
-    # isolated at source level, so its rows are explicitly tagged as arq.
-    algerian_examples = []
-    if "arq" in codes:
-        try:
-            algerian_stream = load_dataset(
-                "parquet",
-                data_files={"train": ALGERIAN_TRAIN_URL},
-                split="train",
-                streaming=True,
-            )
-            def tagged_algerian_rows():
-                for row in algerian_stream:
-                    item = dict(row)
-                    item["language_code"] = "arq"
-                    item["_source"] = ALGERIAN_DATASET
-                    yield item
-            algerian_examples = prepare_examples(
-                tagged_algerian_rows(),
-                min(2000, max(1, args.max_examples // 6)),
-                allowed_codes=("arq",),
-            )
-            print("Algerian Arabic examples:", len(algerian_examples))
-        except Exception as exc:
-            print("Algerian Arabic subset unavailable; continuing with standard/Moroccan Arabic:",
-                  type(exc).__name__, str(exc)[:240])
-
-    conversational_examples = []
+        rows=load_dataset("parquet",data_files={"train":ALGERIAN_URL},split="train",streaming=True)
+        for row in rows:
+            item=pair({**row,"language_code":"arq"}, "Aya Collection Algerian Arabic")
+            if item and len(buckets["arq"])<cap and item["instruction"].casefold() not in seen["arq"]:
+                seen["arq"].add(item["instruction"].casefold()); buckets["arq"].append(item)
+    except Exception as exc: print("Algerian supplemental source unavailable:",type(exc).__name__,str(exc)[:180])
+    examples=[]
+    # Round-robin across language buckets so early/high-resource languages do not dominate.
+    codes=sorted(buckets, key=lambda c:(c not in PRIORITY_CODES,c))
+    cursor=0
+    while len(examples)<args.max_examples and any(buckets[c] for c in codes):
+        code=codes[cursor%len(codes)]; cursor+=1
+        if buckets[code]: examples.append(buckets[code].pop())
     try:
-        print("Streaming Arabic multi-turn conversation examples from SmolKalam...")
-        conversation_stream = load_dataset(
-            SMOLKALAM_DATASET,
-            SMOLKALAM_CONFIG,
-            split="train",
-            streaming=True,
-        )
-        conversational_examples = list(iter_conversation_pairs(
-            conversation_stream,
-            max_examples=min(2000, max(1, args.max_examples // 6)),
-        ))
-        print("Multi-turn assistant targets:", len(conversational_examples))
-    except Exception as exc:
-        print("SmolKalam conversation subset unavailable; continuing without it:",
-              type(exc).__name__, str(exc)[:240])
-
-    examples = human_examples + algerian_examples + conversational_examples
-    # Deduplicate by the actual context prompt where available.
-    deduplicated = []
-    seen_instructions = set()
+        smol=load_dataset(SMOL,SMOL_CONFIG,split="train",streaming=True)
+        extra=list(conversation_pairs(smol,min(2000,args.max_examples//10)))
+        examples.extend(extra)
+    except Exception as exc: print("SmolKalam unavailable:",type(exc).__name__,str(exc)[:180])
+    # Deduplicate prompt/answer pairs and write a streaming-friendly JSONL file.
+    unique=[]; keys=set()
     for item in examples:
-        key = str(item.get("prompt") or item["instruction"]).casefold()
-        if key not in seen_instructions:
-            seen_instructions.add(key)
-            deduplicated.append(item)
-    examples = deduplicated
-    if len(examples) < 100:
-        raise RuntimeError(
-            f"Only {len(examples)} Arabic examples were found for codes {codes}; "
-            "refusing to start instruction tuning with an undersized corpus."
-        )
-    output = write_jsonl(examples, args.output)
-    report = {
-        "datasets": [
-            DEFAULT_DATASET,
-            ALGERIAN_DATASET,
-            SMOLKALAM_DATASET + "/" + SMOLKALAM_CONFIG,
-        ],
-        "license": "Apache-2.0",
-        "language_codes": sorted({item["language_code"] for item in examples}),
-        "examples": len(examples),
-        "source_counts": {
-            source: sum(1 for item in examples if item["source"] == source)
-            for source in sorted({item["source"] for item in examples})
-        },
-        "deduplicated_by": "casefolded prompt or instruction",
-        "output": str(output),
-        "note": "Streaming subset; preserve dataset attribution and license.",
-    }
-    report_path = output.with_name("ploto_aya_sft_data_report.json")
-    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-
-
-if __name__ == "__main__":
-    main()
+        key=(item.get("prompt") or item["instruction"]).casefold()
+        if key not in keys: keys.add(key); unique.append(item)
+    if len(unique)<100: raise RuntimeError("Insufficient multilingual SFT data: "+str(len(unique)))
+    out=Path(args.output); out.parent.mkdir(parents=True,exist_ok=True)
+    with out.open("w",encoding="utf-8") as f:
+        for item in unique: f.write(json.dumps(item,ensure_ascii=False)+"\n")
+    counts=Counter(x["language_code"] for x in unique)
+    report={"status":"prepared","dataset":AYA,"supplemental_sources":["Aya Collection Algerian Arabic",SMOL+"/"+SMOL_CONFIG],"examples":len(unique),"language_count":len(counts),"language_counts":dict(sorted(counts.items())),"priority_codes_present":sorted(PRIORITY_CODES & set(counts)),"output":str(out),"balancing":"round-robin across discovered Aya language codes, capped per language","note":"Coverage depends on the actual language codes and examples exposed by the source dataset; this is not proof of fluency in every world language."}
+    out.with_name("ploto_multilingual_sft_data_report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+if __name__=="__main__": main()
