@@ -10,7 +10,9 @@ class FakeTokenizer:
     def encode(self, text):
         self.last_prompt = text
         return FakeEncoding([1, 2])
-    def decode(self, ids, skip_special_tokens=True): return "نص تجريبي"
+    def decode(self, ids, skip_special_tokens=True):
+        self.decoded_ids = list(ids)
+        return "نص تجريبي"
 
 
 class ThreeBrainTests(unittest.TestCase):
@@ -54,6 +56,19 @@ class ThreeBrainTests(unittest.TestCase):
         brain = PLOTOBrain(language, ConversationBrain(), knowledge)
         brain.respond("لماذا؟")
         self.assertEqual(tokenizer.last_prompt.count("المستخدم: لماذا؟"), 1)
+
+
+    def test_language_brain_does_not_echo_prompt(self):
+        tokenizer = FakeTokenizer()
+        brain = LinguisticBrain(tokenizer, lambda context, recent: 7)
+        brain.generate("هذا هو السؤال", max_new_tokens=1)
+        self.assertEqual(tokenizer.decoded_ids, [7])
+
+    def test_language_brain_stops_on_eos(self):
+        tokenizer = FakeTokenizer()
+        brain = LinguisticBrain(tokenizer, lambda context, recent: 99, stop_token_ids=[99])
+        brain.generate("اختبار", max_new_tokens=5)
+        self.assertEqual(tokenizer.decoded_ids, [])
 
     def test_empty_message_rejected(self):
         brain = ConversationBrain()
