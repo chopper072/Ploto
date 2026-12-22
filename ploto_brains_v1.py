@@ -1,0 +1,113 @@
+"""PLOTO three-brain runtime: language, conversation, and grounded knowledge.
+
+The language brain is model-agnostic: a small adapter supplies next-token inference.
+The knowledge brain only returns evidence-backed material from the V14 retriever.
+"""
+from collections import deque
+from typing import Callable, Optional
+
+
+class LinguisticBrain:
+    def __init__(self, tokenizer, next_token: Callable, max_context_tokens: int = 512):
+        if tokenizer is None or not callable(next_token):
+            raise ValueError("tokenizer and next_token callback are required")
+        self.tokenizer = tokenizer
+        self.next_token = next_token
+        self.max_context_tokens = int(max_context_tokens)
+
+    def generate(self, prompt: str, max_new_tokens: int = 96, stop_ids=()):
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ValueError("prompt must be a non-empty string")
+        ids = list(self.tokenizer.encode(prompt).ids)
+        if not ids:
+            return ""
+        generated = list(ids)
+        stop_ids = set(stop_ids)
+        for _ in range(max(1, int(max_new_tokens))):
+            context = generated[-self.max_context_tokens:]
+            token_id = int(self.next_token(context, generated[-64:]))
+            if token_id in stop_ids:
+                break
+            generated.append(token_id)
+        return self.tokenizer.decode(generated, skip_special_tokens=True)
+
+
+class ConversationBrain:
+    def __init__(self, max_turns: int = 8):
+        self.history = deque(maxlen=max(1, int(max_turns)))
+
+    def add_user(self, text: str):
+        if text and text.strip():
+            self.history.append({"role": "user", "text": text.strip()})
+
+    def add_assistant(self, text: str):
+        if text and text.strip():
+            self.history.append({"role": "assistant", "text": text.strip()})
+
+    def build_prompt(self, current_message: str, system_instruction: Optional[str] = None):
+        if not isinstance(current_message, str) or not current_message.strip():
+            raise ValueError("message must be non-empty")
+        lines = []
+        if system_instruction:
+            lines.append("تعليمات: " + system_instruction.strip())
+        for turn in self.history:
+            role = "المستخدم" if turn["role"] == "user" else "PLOTO"
+            lines.append(role + ": " + turn["text"])
+        lines.append("المستخدم: " + current_message.strip())
+        lines.append("PLOTO:")
+        return "\n".join(lines)
+
+    def reset(self):
+        self.history.clear()
+
+
+class KnowledgeBrain:
+    def __init__(self, answer_function: Callable):
+        if not callable(answer_function):
+            raise ValueError("answer_function must be callable")
+        self.answer_function = answer_function
+
+    def answer(self, question: str):
+        result = self.answer_function(question)
+        if not isinstance(result, dict) or "answer" not in result:
+            raise ValueError("knowledge engine returned an invalid result")
+        return result
+
+
+class PLOTOBrain:
+    """Coordinates the three brains without presenting unsupported knowledge as fact."""
+    KNOWLEDGE_CUES = (
+        "ما هو", "ما هي", "من هو", "من هي", "لماذا", "كيف", "متى",
+        "أين", "اشرح", "عرّف", "ما سبب", "ما وظيفة", "كم"
+    )
+
+    def __init__(self, language: LinguisticBrain, conversation: ConversationBrain,
+                 knowledge: KnowledgeBrain, system_instruction: str = "أجب بوضوح وبالعربية عند استخدام العربية."):
+        self.language = language
+        self.conversation = conversation
+        self.knowledge = knowledge
+        self.system_instruction = system_instruction
+
+    def respond(self, message: str, max_new_tokens: int = 96):
+        if not isinstance(message, str) or not message.strip():
+            raise ValueError("message must be non-empty")
+        message = message.strip()
+        self.conversation.add_user(message)
+        is_knowledge_question = any(cue in message for cue in self.KNOWLEDGE_CUES)
+        if is_knowledge_question:
+            result = self.knowledge.answer(message)
+            if result.get("grounded") and result.get("answer"):
+                response = result["answer"]
+                route = "knowledge"
+            else:
+                prompt = self.conversation.build_prompt(
+                    message, self.system_instruction + " لا تخترع معلومات؛ صرّح عندما لا تعرف."
+                )
+                response = self.language.generate(prompt, max_new_tokens=max_new_tokens)
+                route = "language_after_knowledge_abstention"
+        else:
+            prompt = self.conversation.build_prompt(message, self.system_instruction)
+            response = self.language.generate(prompt, max_new_tokens=max_new_tokens)
+            route = "conversation"
+        self.conversation.add_assistant(response)
+        return {"answer": response, "route": route}
