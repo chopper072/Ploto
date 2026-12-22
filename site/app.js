@@ -25,3 +25,26 @@ input.addEventListener('input',()=>{input.style.height='auto';input.style.height
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
 document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit()}));
 renderHistory();
+
+const settingsBtn=document.getElementById('settingsBtn');
+const settingsOverlay=document.getElementById('settingsOverlay');
+const closeSettings=document.getElementById('closeSettings');
+function openSettings(){settingsOverlay.classList.add('show');settingsOverlay.setAttribute('aria-hidden','false');closeMenu()}
+function hideSettings(){settingsOverlay.classList.remove('show');settingsOverlay.setAttribute('aria-hidden','true')}
+settingsBtn.addEventListener('click',openSettings);
+closeSettings.addEventListener('click',hideSettings);
+settingsOverlay.addEventListener('click',e=>{if(e.target===settingsOverlay)hideSettings()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSettings()});
+document.querySelectorAll('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{
+  const theme=button.dataset.themeChoice;
+  document.body.dataset.theme=theme;
+  document.querySelectorAll('[data-theme-choice]').forEach(item=>item.classList.toggle('active',item===button));
+  try{localStorage.setItem('ploto-theme',theme)}catch(error){}
+}));
+try{
+  const savedTheme=localStorage.getItem('ploto-theme');
+  if(savedTheme==='light'||savedTheme==='dark'){
+    document.body.dataset.theme=savedTheme;
+    document.querySelectorAll('[data-theme-choice]').forEach(item=>item.classList.toggle('active',item.dataset.themeChoice===savedTheme));
+  }
+}catch(error){}
