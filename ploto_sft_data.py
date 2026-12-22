@@ -41,7 +41,7 @@ def prepare_examples(records, max_examples=12000, allowed_codes=("arb", "ary", "
 def write_jsonl(examples, path):
     path = Path(path); path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as stream:
-        for item in examples: stream.write(json.dumps(item, ensure_ascii=False) + "\\n")
+        for item in examples: stream.write(json.dumps(item, ensure_ascii=False) + "\n")
     return path
 
 def conversation_pairs(rows, limit):
@@ -58,7 +58,8 @@ def conversation_pairs(rows, limit):
                 if count>=limit:return
             if role in ("user","assistant") and content: history.append((role,content))
 # Backward-compatible public helper name used by the unit tests.
-iter_conversation_pairs = conversation_pairs
+def iter_conversation_pairs(records, max_examples=2000):
+    yield from conversation_pairs(records, max_examples)
 
 def main():
     ap=argparse.ArgumentParser()
