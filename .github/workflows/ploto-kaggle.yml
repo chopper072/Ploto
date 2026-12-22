@@ -148,6 +148,8 @@ jobs:
           root = Path("kaggle_output")
           names = [
               "ploto_v7_generation_test.json",
+              "ploto_v7_sft_report.json",
+              "ploto_multilingual_sft_data_report.json",
               "ploto_v7_training_report.json",
               "ploto_v7_training_summary.txt",
               "ploto_three_brain_smoke_test.json",
