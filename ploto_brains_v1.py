@@ -32,7 +32,7 @@ class LinguisticBrain:
             ids.insert(0, int(self.bos_token_id))
         generated = list(ids)
         stop_ids = self.stop_token_ids | {int(token_id) for token_id in stop_ids}
-        for _ in range(max(1, int(max_new_tokens))):
+        for _ in range(max(0, int(max_new_tokens))):
             context = generated[-self.max_context_tokens:]
             token_id = int(self.next_token(context, generated[-64:]))
             if token_id in stop_ids:
