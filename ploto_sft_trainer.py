@@ -24,13 +24,12 @@ def build_sft_examples(records, tokenizer, max_seq_len=384):
         if not prompt_ids or not answer_ids:
             continue
 
-        # Keep the end of a long prompt and reserve at least one answer token.
-        answer_ids = answer_ids[: max_seq_len - 3]
-        prompt_budget = max_seq_len - len(answer_ids) - 2
-        if prompt_budget < 1:
-            answer_ids = answer_ids[: max_seq_len - 3]
-            prompt_budget = 1
+        # Reserve up to one third of the context for the instruction so long
+        # answers cannot crowd the actual question out of the training example.
+        prompt_budget = min(len(prompt_ids), max(1, max_seq_len // 3))
         prompt_ids = prompt_ids[-prompt_budget:]
+        answer_budget = max_seq_len - len(prompt_ids) - 2
+        answer_ids = answer_ids[:answer_budget]
         sequence = [int(bos_id)] + prompt_ids + answer_ids + [int(eos_id)]
         prompt_length = 1 + len(prompt_ids)
         input_ids = sequence[:-1]
