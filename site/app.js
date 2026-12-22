@@ -28,18 +28,31 @@ renderHistory();
 
 const profileSettings=document.getElementById('profileSettings');
 const profileMenu=document.getElementById('profileMenu');
-function closeProfileMenu(){profileMenu.hidden=true;profileSettings.setAttribute('aria-expanded','false')}
-function toggleProfileMenu(){
-  const opening=profileMenu.hidden;
-  profileMenu.hidden=!opening;
-  profileSettings.setAttribute('aria-expanded',String(opening));
+const settingsScreen=document.getElementById('settingsScreen');
+const conversation=document.getElementById('conversation');
+const composerArea=document.querySelector('.composer-area');
+const settingsBack=document.getElementById('settingsBack');
+function closeProfileMenu(){profileSettings.setAttribute('aria-expanded','false')}
+function openSettings(){
+  closeMenu();
+  closeProfileMenu();
+  conversation.hidden=true;
+  composerArea.hidden=true;
+  settingsScreen.hidden=false;
+  settingsScreen.scrollTop=0;
 }
-profileSettings.addEventListener('click',toggleProfileMenu);
+function closeSettings(){
+  settingsScreen.hidden=true;
+  conversation.hidden=false;
+  composerArea.hidden=false;
+}
+profileSettings.addEventListener('click',openSettings);
+settingsBack.addEventListener('click',closeSettings);
 document.addEventListener('click',event=>{
-  if(!profileMenu.hidden&&!profileMenu.contains(event.target)&&!profileSettings.contains(event.target))closeProfileMenu();
+  ;
 });
-document.addEventListener('keydown',event=>{if(event.key==='Escape')closeProfileMenu()});
-document.querySelectorAll('[data-profile-action]').forEach(button=>button.addEventListener('click',()=>{
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){closeProfileMenu();if(!settingsScreen.hidden)closeSettings()}});
+settingsScreen.querySelectorAll('[data-profile-action]').forEach(button=>button.addEventListener('click',()=>{
   const messages={
     account:'Account: ستتوفر تفاصيل الحساب عند إضافة نظام تسجيل الدخول.',
     switch:'Switch account: تبديل الحسابات يحتاج إلى نظام حسابات.',
@@ -57,7 +70,6 @@ document.querySelectorAll('[data-profile-action]').forEach(button=>button.addEve
   if(!notice){notice=document.createElement('div');notice.id='profileNotice';notice.className='profile-notice';document.body.append(notice)}
   notice.textContent=messages[button.dataset.profileAction]||'هذه الميزة قيد التطوير.';
   notice.classList.add('show');
-  closeProfileMenu();
   clearTimeout(window.plotoNoticeTimer);
   window.plotoNoticeTimer=setTimeout(()=>notice.classList.remove('show'),3200);
 }));
