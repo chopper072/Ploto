@@ -15,11 +15,14 @@ def build_sft_examples(records, tokenizer, max_seq_len=384):
 
     examples = []
     for record in records:
-        instruction = str(record.get("instruction", "")).strip()
+        instruction = str(record.get("instruction", record.get("prompt", ""))).strip()
         response = str(record.get("response", "")).strip()
         if len(instruction) < 3 or len(response) < 2:
             continue
-        prompt_ids = list(tokenizer.encode("المستخدم: " + instruction + "\nPLOTO:").ids)
+        prompt_text = str(record.get("prompt", "")).strip()
+        if not prompt_text:
+            prompt_text = "المستخدم: " + instruction + "\nPLOTO:"
+        prompt_ids = list(tokenizer.encode(prompt_text).ids)
         answer_ids = list(tokenizer.encode(response).ids)
         if not prompt_ids or not answer_ids:
             continue
@@ -175,6 +178,7 @@ def run_sft_finetuning(model, tokenizer, device, dataset_path, output_dir,
         "datasets": [
             "CohereLabs/aya_dataset",
             "CohereLabs/aya_collection_language_split/algerian_arabic",
+            "AdaMLLab/smolkalam-arabic-conversational-sft",
         ],
         "license": "Apache-2.0",
         "examples": len(examples),
