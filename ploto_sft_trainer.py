@@ -173,7 +173,10 @@ def run_sft_finetuning(model, tokenizer, device, dataset_path, output_dir,
     report = {
         "status": "completed",
         "stage": "supervised_instruction_finetuning",
-        "dataset": "CohereLabs/aya_dataset",
+        "datasets": [
+            "CohereLabs/aya_dataset",
+            "CohereLabs/aya_collection_language_split/algerian_arabic",
+        ],
         "license": "Apache-2.0",
         "examples": len(examples),
         "train_examples": len(train_examples),
