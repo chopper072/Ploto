@@ -117,10 +117,12 @@ class PLOTOBrain:
             raise ValueError("message must be non-empty")
         message = message.strip()
         is_knowledge_question = self._is_knowledge_question(message)
+        evidence = []
         if is_knowledge_question:
             result = self.knowledge.answer(message)
             if result.get("grounded") and result.get("answer"):
                 response = result["answer"]
+                evidence = result.get("evidence", [])
                 route = "knowledge"
             else:
                 # Build before appending this turn, so the current user message appears once.
@@ -136,4 +138,4 @@ class PLOTOBrain:
             response = self.language.generate(prompt, max_new_tokens=max_new_tokens)
             route = "conversation"
         self.conversation.add_assistant(response)
-        return {"answer": response, "route": route}
+        return {"answer": response, "route": route, "evidence": evidence}
