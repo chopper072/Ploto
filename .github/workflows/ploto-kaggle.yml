@@ -1,5 +1,10 @@
 name: PLOTO Kaggle Automation
 
+# Only one workflow may push or poll the single Kaggle kernel at a time.
+concurrency:
+  group: ploto-kaggle-single-kernel
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
@@ -15,7 +20,7 @@ permissions:
 jobs:
   run-kaggle-notebook:
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 180
     env:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_KERNEL_ID: plotoai/notebook09fe46e217
@@ -91,8 +96,8 @@ jobs:
           set -euo pipefail
           mkdir -p kaggle_output
           completed=0
-          for attempt in $(seq 1 360); do
-            echo "Checking Kaggle execution status ($attempt/360)..."
+          for attempt in $(seq 1 120); do
+            echo "Checking Kaggle execution status ($attempt/120)..."
             set +e
             status_output=$(kaggle kernels status "$KAGGLE_KERNEL_ID" 2>&1)
             status_code=$?
@@ -102,19 +107,19 @@ jobs:
               echo "Could not retrieve Kaggle execution status."
               exit "$status_code"
             fi
-            if echo "$status_output" | grep -Eqi 'COMPLETE|SUCCEEDED|SUCCESS'; then
-              completed=1
-              break
-            fi
             if echo "$status_output" | grep -Eqi 'ERROR|FAILED|CANCELLED'; then
               echo "Kaggle notebook execution did not complete successfully."
               kaggle kernels logs "$KAGGLE_KERNEL_ID" || true
               exit 1
             fi
-            sleep 60
+            if echo "$status_output" | grep -Eqi 'COMPLETE|SUCCEEDED|SUCCESS'; then
+              completed=1
+              break
+            fi
+            sleep 30
           done
           if [ "$completed" -ne 1 ]; then
-            echo "Timed out waiting for Kaggle execution after 6 hours."
+            echo "Timed out waiting for Kaggle execution after 60 minutes."
             kaggle kernels logs "$KAGGLE_KERNEL_ID" || true
             exit 1
           fi
