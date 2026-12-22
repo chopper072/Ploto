@@ -11,6 +11,11 @@ from pathlib import Path
 from typing import Iterable
 
 DEFAULT_DATASET = "CohereLabs/aya_dataset"
+ALGERIAN_DATASET = "CohereLabs/aya_collection_language_split/algerian_arabic"
+ALGERIAN_TRAIN_URL = (
+    "https://huggingface.co/datasets/CohereLabs/aya_collection_language_split/"
+    "resolve/main/algerian_arabic/train-00000-of-00001.parquet"
+)
 DEFAULT_LANGUAGE_CODES = ("arb", "ary")
 
 
@@ -18,7 +23,7 @@ def normalize_record(record, allowed_codes=DEFAULT_LANGUAGE_CODES):
     """Convert one Aya record to a clean user/assistant instruction pair."""
     if not isinstance(record, dict):
         return None
-    code = str(record.get("language_code", "")).strip().lower()
+    code = str(record.get("language_code") or record.get("language") or "").strip().lower()
     if code not in set(allowed_codes):
         return None
     instruction = re.sub(r"\s+", " ", str(record.get("inputs", "")).strip())
@@ -31,7 +36,7 @@ def normalize_record(record, allowed_codes=DEFAULT_LANGUAGE_CODES):
         "instruction": instruction,
         "response": response,
         "language_code": code,
-        "source": DEFAULT_DATASET,
+        "source": str(record.get("_source", DEFAULT_DATASET)),
     }
 
 
@@ -79,9 +84,47 @@ def main():
     if not codes:
         raise SystemExit("At least one language code is required.")
 
-    print("Streaming Apache-2.0 Aya instruction data...")
+    print("Streaming Apache-2.0 Aya human-annotated Arabic instruction data...")
     stream = load_dataset(DEFAULT_DATASET, split="train", streaming=True)
-    examples = prepare_examples(stream, args.max_examples, codes)
+    human_examples = prepare_examples(stream, min(args.max_examples, 10000), codes)
+
+    # Add a small Algerian-Arabic slice from Aya Collection. This split is
+    # isolated at source level, so its rows are explicitly tagged as arq.
+    algerian_examples = []
+    if "arq" in codes:
+        try:
+            algerian_stream = load_dataset(
+                "parquet",
+                data_files={"train": ALGERIAN_TRAIN_URL},
+                split="train",
+                streaming=True,
+            )
+            def tagged_algerian_rows():
+                for row in algerian_stream:
+                    item = dict(row)
+                    item["language_code"] = "arq"
+                    item["_source"] = ALGERIAN_DATASET
+                    yield item
+            algerian_examples = prepare_examples(
+                tagged_algerian_rows(),
+                min(2000, max(1, args.max_examples // 5)),
+                allowed_codes=("arq",),
+            )
+            print("Algerian Arabic examples:", len(algerian_examples))
+        except Exception as exc:
+            print("Algerian Arabic subset unavailable; continuing with standard/Moroccan Arabic:",
+                  type(exc).__name__, str(exc)[:240])
+
+    examples = human_examples + algerian_examples
+    # Deduplicate across sources while preserving the source-specific dialect mix.
+    deduplicated = []
+    seen_instructions = set()
+    for item in examples:
+        key = item["instruction"].casefold()
+        if key not in seen_instructions:
+            seen_instructions.add(key)
+            deduplicated.append(item)
+    examples = deduplicated
     if len(examples) < 100:
         raise RuntimeError(
             f"Only {len(examples)} Arabic examples were found for codes {codes}; "
@@ -91,8 +134,12 @@ def main():
     report = {
         "dataset": DEFAULT_DATASET,
         "license": "Apache-2.0",
-        "language_codes": list(codes),
+        "language_codes": sorted({item["language_code"] for item in examples}),
         "examples": len(examples),
+        "source_counts": {
+            source: sum(1 for item in examples if item["source"] == source)
+            for source in sorted({item["source"] for item in examples})
+        },
         "deduplicated_by": "casefolded instruction",
         "output": str(output),
         "note": "Streaming subset; preserve dataset attribution and license.",
