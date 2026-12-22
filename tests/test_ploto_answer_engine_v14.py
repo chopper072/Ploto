@@ -47,6 +47,10 @@ class PlotoAnswerEngineV14Tests(unittest.TestCase):
     def test_arabic_hamza_and_diacritics_are_normalized(self):
         self.assertEqual(_tokens("أَحْمَد"), _tokens("احمد"))
 
+
+    def test_normalized_arabic_stopwords_are_removed(self):
+        self.assertEqual(_tokens("إلى أو إن"), set())
+
     def test_empty_question_raises(self):
         with self.assertRaises(ValueError):
             ploto_retrieve_v14("   ", self.model, self.embeddings, self.chunks)
