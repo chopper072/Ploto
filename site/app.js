@@ -27,24 +27,32 @@ document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',(
 renderHistory();
 
 const profileSettings=document.getElementById('profileSettings');
-const settingsOverlay=document.getElementById('settingsOverlay');
-const closeSettings=document.getElementById('closeSettings');
-function openSettings(){settingsOverlay.classList.add('show');settingsOverlay.setAttribute('aria-hidden','false');closeMenu()}
-function hideSettings(){settingsOverlay.classList.remove('show');settingsOverlay.setAttribute('aria-hidden','true')}
-profileSettings.addEventListener('click',openSettings);
-closeSettings.addEventListener('click',hideSettings);
-settingsOverlay.addEventListener('click',e=>{if(e.target===settingsOverlay)hideSettings()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')hideSettings()});
-document.querySelectorAll('[data-theme-choice]').forEach(button=>button.addEventListener('click',()=>{
-  const theme=button.dataset.themeChoice;
-  document.body.dataset.theme=theme;
-  document.querySelectorAll('[data-theme-choice]').forEach(item=>item.classList.toggle('active',item===button));
-  try{localStorage.setItem('ploto-theme',theme)}catch(error){}
+const profileMenu=document.getElementById('profileMenu');
+function closeProfileMenu(){profileMenu.hidden=true;profileSettings.setAttribute('aria-expanded','false')}
+function toggleProfileMenu(){
+  const opening=profileMenu.hidden;
+  profileMenu.hidden=!opening;
+  profileSettings.setAttribute('aria-expanded',String(opening));
+}
+profileSettings.addEventListener('click',toggleProfileMenu);
+document.addEventListener('click',event=>{
+  if(!profileMenu.hidden&&!profileMenu.contains(event.target)&&!profileSettings.contains(event.target))closeProfileMenu();
+});
+document.addEventListener('keydown',event=>{if(event.key==='Escape')closeProfileMenu()});
+document.querySelectorAll('[data-profile-action]').forEach(button=>button.addEventListener('click',()=>{
+  const messages={
+    account:'صفحة الحساب ستتوفر عند إضافة نظام الحسابات.',
+    switch:'تغيير الحسابات سيتوفر بعد تفعيل تسجيل الدخول.',
+    customize:'تخصيص PLOTO قيد التطوير.',
+    settings:'إعدادات PLOTO التفصيلية ستتوفر قريبًا.',
+    help:'مركز المساعدة قيد الإعداد.',
+    logout:'لا يوجد حساب مسجّل للدخول حاليًا.'
+  };
+  let notice=document.getElementById('profileNotice');
+  if(!notice){notice=document.createElement('div');notice.id='profileNotice';notice.className='profile-notice';document.body.append(notice)}
+  notice.textContent=messages[button.dataset.profileAction]||'هذه الميزة قيد التطوير.';
+  notice.classList.add('show');
+  closeProfileMenu();
+  clearTimeout(window.plotoNoticeTimer);
+  window.plotoNoticeTimer=setTimeout(()=>notice.classList.remove('show'),2600);
 }));
-try{
-  const savedTheme=localStorage.getItem('ploto-theme');
-  if(savedTheme==='light'||savedTheme==='dark'){
-    document.body.dataset.theme=savedTheme;
-    document.querySelectorAll('[data-theme-choice]').forEach(item=>item.classList.toggle('active',item.dataset.themeChoice===savedTheme));
-  }
-}catch(error){}
