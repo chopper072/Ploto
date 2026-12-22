@@ -25,10 +25,13 @@ def _normalize_arabic(text):
                 .replace("ئ", "ي"))
 
 
+_NORMALIZED_ARABIC_STOP = {_normalize_arabic(word) for word in _ARABIC_STOP}
+
+
 def _tokens(text):
     normalized = _normalize_arabic(text)
     words = re.findall(r"[\u0600-\u06FFa-zA-Z0-9]+", normalized)
-    return {w for w in words if len(w) > 1 and w not in _ARABIC_STOP}
+    return {w for w in words if len(w) > 1 and w not in _NORMALIZED_ARABIC_STOP}
 
 def _split_sentences(text):
     parts = re.split(r"(?<=[.!؟؛])\s+|\n+", str(text))
