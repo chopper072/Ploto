@@ -84,6 +84,23 @@ class ThreeBrainTests(unittest.TestCase):
         self.assertEqual(observed["context"][0], 10)
         self.assertEqual(tokenizer.decoded_ids, [])
 
+
+    def test_social_greeting_uses_conversation_route(self):
+        language = LinguisticBrain(FakeTokenizer(), lambda context, recent: 3)
+        knowledge = KnowledgeBrain(lambda q: {
+            "answer": "معلومة", "grounded": True, "evidence": []
+        })
+        brain = PLOTOBrain(language, ConversationBrain(), knowledge)
+        self.assertEqual(brain.respond("كيف حالك؟")["route"], "conversation")
+
+    def test_factual_how_question_uses_knowledge_route(self):
+        language = LinguisticBrain(FakeTokenizer(), lambda context, recent: 3)
+        knowledge = KnowledgeBrain(lambda q: {
+            "answer": "تتكون السحب من تكاثف بخار الماء.", "grounded": True, "evidence": []
+        })
+        brain = PLOTOBrain(language, ConversationBrain(), knowledge)
+        self.assertEqual(brain.respond("كيف تتكون السحب؟")["route"], "knowledge")
+
     def test_empty_message_rejected(self):
         brain = ConversationBrain()
         with self.assertRaises(ValueError):
