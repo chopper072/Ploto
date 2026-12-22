@@ -42,6 +42,21 @@ class PlotoSFTTrainerTests(unittest.TestCase):
                 MissingTokens(),
             )
 
+
+    def test_long_answer_does_not_remove_instruction_context(self):
+        examples = build_sft_examples(
+            [{"instruction": "سؤال مهم " * 40, "response": "إجابة مفصلة " * 40}],
+            FakeTokenizer(),
+            max_seq_len=60,
+        )
+        self.assertEqual(len(examples), 1)
+        item = examples[0]
+        self.assertLessEqual(len(item["input_ids"]), 59)
+        masked = sum(value == -100 for value in item["labels"])
+        trained = sum(value != -100 for value in item["labels"])
+        self.assertGreater(masked, 1)
+        self.assertGreater(trained, 1)
+
     def test_skips_empty_instruction_or_response(self):
         examples = build_sft_examples(
             [{"instruction": "", "response": "جواب"},
