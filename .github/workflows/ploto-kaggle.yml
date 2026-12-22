@@ -153,8 +153,9 @@ jobs:
           ]
           api = "https://api.github.com/repos/chopper072/Ploto/contents/"
           for name in names:
-              path = root / name
-              if not path.is_file():
+              matches = list(root.rglob(name))
+              path = next((p for p in matches if p.is_file()), None)
+              if path is None:
                   print(f"Optional output not found: {name}")
                   continue
               url = api + "artifacts/" + name
