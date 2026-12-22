@@ -29,14 +29,18 @@ renderHistory();
 
 // Appearance settings: edge glow palette
 const settingsOpen=document.getElementById('settingsOpen');
+const profileMenuToggle=document.getElementById('profileMenuToggle');
+const profileMenu=document.getElementById('profileMenu');
 const settingsClose=document.getElementById('settingsClose');
 const settingsBackdrop=document.getElementById('settingsBackdrop');
 const colorGrid=document.getElementById('colorGrid');
 const accentThemes={violet:['168,85,247','#a855f7'],white:['229,231,235','#e5e7eb'],blue:['59,130,246','#3b82f6'],cyan:['34,211,238','#22d3ee'],green:['34,197,94','#22c55e'],mint:['52,211,153','#34d399'],yellow:['250,204,21','#facc15'],orange:['249,115,22','#f97316'],red:['239,68,68','#ef4444'],pink:['236,72,153','#ec4899']};
 function setAccent(name){const t=accentThemes[name]||accentThemes.violet;document.documentElement.style.setProperty('--accent-rgb',t[0]);document.documentElement.style.setProperty('--accent',t[1]);colorGrid.querySelectorAll('.color-choice').forEach(b=>{const active=b.dataset.color===name;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});}
-function openSettings(){settingsBackdrop.hidden=false;closeMenu();settingsClose.focus()}
+function openSettings(){settingsBackdrop.hidden=false;profileMenu.hidden=true;profileMenuToggle.setAttribute('aria-expanded','false');closeMenu();settingsClose.focus()}
 function closeSettings(){settingsBackdrop.hidden=true;settingsOpen.focus()}
+profileMenuToggle.addEventListener('click',()=>{const opening=profileMenu.hidden;profileMenu.hidden=!opening;profileMenuToggle.setAttribute('aria-expanded',String(opening))});
 settingsOpen.addEventListener('click',openSettings);
+document.addEventListener('click',e=>{if(!profileMenu.hidden&&!e.target.closest('.profile-area')){profileMenu.hidden=true;profileMenuToggle.setAttribute('aria-expanded','false')}});
 settingsClose.addEventListener('click',closeSettings);
 settingsBackdrop.addEventListener('click',e=>{if(e.target===settingsBackdrop)closeSettings()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!settingsBackdrop.hidden)closeSettings()});
