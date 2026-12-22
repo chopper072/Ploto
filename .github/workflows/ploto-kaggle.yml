@@ -150,6 +150,7 @@ jobs:
               "ploto_v7_generation_test.json",
               "ploto_v7_training_report.json",
               "ploto_v7_training_summary.txt",
+              "ploto_three_brain_smoke_test.json",
           ]
           api = "https://api.github.com/repos/chopper072/Ploto/contents/"
           for name in names:
