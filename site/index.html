@@ -18,10 +18,12 @@
     <button class="new-chat" id="newChat"><span>＋</span> محادثة جديدة</button>
     <div class="history-heading">الأخيرة</div>
     <div class="history-list" id="historyList"><div class="empty-history">لا توجد محادثات بعد</div></div>
-    <button class="settings-open" id="settingsOpen" type="button"><span class="settings-gear">⚙</span> الإعدادات</button>
-    <div class="side-bottom">
-      <div class="profile-mark">P</div><div class="profile-copy"><b>PLOTO AI</b><small>الإصدار 1.5R</small></div>
-      <span class="more">···</span>
+    <div class="profile-area">
+      <div class="profile-menu" id="profileMenu" hidden><button class="profile-menu-item" id="settingsOpen" type="button"><span>⚙</span> الإعدادات</button></div>
+      <button class="side-bottom profile-trigger" id="profileMenuToggle" type="button" aria-expanded="false">
+        <div class="profile-mark">P</div><div class="profile-copy"><b>PLOTO AI</b><small>الإصدار 1.5R</small></div>
+        <span class="more">···</span>
+      </button>
     </div>
   </aside>
   <div class="scrim" id="scrim"></div>
