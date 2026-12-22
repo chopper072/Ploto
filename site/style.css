@@ -82,3 +82,23 @@ body{min-height:100vh;min-height:100dvh}
 .profile-menu>button{direction:ltr;text-align:left;justify-content:flex-start}
 .profile-menu>button>span:first-child{flex:0 0 19px}
 .profile-menu>button>span:last-child{flex:1}
+
+/* Full-page settings view: replaces the chat instead of overlaying it */
+.settings-screen{flex:1;min-height:0;width:min(820px,calc(100% - 48px));margin:0 auto;padding:22px 0 36px;overflow-y:auto;direction:rtl}
+.settings-screen[hidden]{display:none!important}
+.settings-header{display:flex;align-items:center;gap:14px;border-bottom:1px solid #343434;padding:0 0 18px;margin-bottom:22px}
+.settings-header h1{font-size:25px;font-weight:600;margin:0}
+.settings-back{width:40px;height:40px;border:0;border-radius:10px;background:#303030;color:#eee;font-size:24px;cursor:pointer}
+.settings-back:hover{background:#3a3a3a}
+.settings-content{max-width:620px;margin:0 auto}
+.settings-intro{display:flex;align-items:center;gap:12px;padding:15px 4px 22px}
+.settings-intro>div{display:flex;flex-direction:column;gap:3px;font-size:14px}
+.settings-intro small{font-size:11px;color:#999}
+.settings-options{display:flex;flex-direction:column;gap:3px}
+.settings-options .profile-menu-divider{margin:9px 2px}
+.settings-options>button{width:100%;display:flex;align-items:center;gap:13px;border:1px solid transparent;background:transparent;color:#e5e5e5;border-radius:10px;padding:13px 12px;text-align:right;font:inherit;font-size:14px;cursor:pointer}
+.settings-options>button:hover{background:#2b2b2b;border-color:#414141}
+.settings-options>button>span:first-child{width:22px;text-align:center;color:#aaa;font-size:18px}
+.settings-options>button>span:last-child{flex:1}
+.settings-options>button.profile-logout{color:#f0a2a2}
+@media(max-width:900px){.settings-screen{width:calc(100% - 30px);padding:12px 0 28px}.settings-header h1{font-size:22px}.settings-options>button{padding:14px 11px}}
