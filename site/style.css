@@ -22,3 +22,31 @@
   border-color:rgba(166,112,255,.55);
   box-shadow:0 0 12px rgba(145,82,255,.12);
 }
+
+
+/* Responsive desktop and mobile layout */
+html,body{width:100%;min-height:100%;overflow-x:hidden}
+body{min-height:100vh;min-height:100dvh}
+.layout{width:100%;min-height:100vh;min-height:100dvh}
+.sidebar{height:100vh;height:100dvh}
+.main{width:calc(100% - 260px);min-height:100vh;min-height:100dvh}
+.conversation{width:min(768px,calc(100% - 48px))}
+.composer-area{width:min(768px,calc(100% - 48px))}
+@media(min-width:721px){
+  .sidebar{position:sticky;top:0;height:100vh;flex:0 0 260px}
+  .main{flex:1;width:auto;max-width:none}
+  .conversation,.composer-area{margin-left:auto;margin-right:auto}
+  .menu-btn,.close-side,.scrim{display:none!important}
+}
+@media(max-width:720px){
+  .layout{display:block;min-height:100vh;min-height:100dvh}
+  .main{width:100%;min-height:100vh;min-height:100dvh}
+  .sidebar{height:100vh;height:100dvh;width:min(300px,86vw);padding:14px 12px}
+  .conversation{width:calc(100% - 28px);padding:12px 0 10px;flex:1}
+  .welcome h1{font-size:clamp(23px,6vw,27px);line-height:1.45;margin-bottom:20px}
+  .messages{padding:16px 0;gap:18px}
+  .composer-area{width:calc(100% - 20px);padding:8px 0 max(12px,env(safe-area-inset-bottom))}
+  .composer{border-radius:22px;padding:10px 12px 8px}
+  .composer textarea{font-size:16px;min-height:38px}
+  .disclaimer{font-size:9px;padding:7px 8px 0}
+}
