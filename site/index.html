@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#212121">
   <meta name="description" content="PLOTO AI — مساحة محادثة ذكية.">
   <title>PLOTO AI</title>
-  <link rel="stylesheet" href="./style.css?v=20261222b">
+  <link rel="stylesheet" href="./style.css?v=20261222c">
 </head>
 <body>
 <div class="layout">
@@ -21,7 +21,22 @@
     <button class="side-bottom profile-trigger" id="profileSettings" type="button" aria-label="فتح قائمة الحساب" aria-expanded="false">
       <span class="profile-mark">P</span><span class="profile-copy"><b>PLOTO AI</b><small>الحساب والقائمة</small></span><span class="profile-chevron">⌃</span>
     </button>
-    <nav class="profile-menu" id="profileMenu" aria-label="قائمة الحساب" hidden>
+
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn" aria-label="فتح القائمة">☰</button>
+    </header>
+
+    <section class="settings-screen" id="settingsScreen" hidden>
+      <header class="settings-header">
+        <button class="settings-back" id="settingsBack" type="button" aria-label="العودة إلى المحادثة">←</button>
+        <h1>الإعدادات</h1>
+      </header>
+      <div class="settings-content">
+        <div class="settings-intro"><span class="profile-mark">P</span><div><b>PLOTO AI</b><small>الحساب والإعدادات</small></div></div>
+            <nav class="settings-options" id="profileMenu" aria-label="قائمة الحساب" hidden>
       <div class="profile-menu-user"><span class="profile-mark">P</span><span><b>PLOTO AI</b><small>الحساب الشخصي</small></span></div>
       <div class="profile-menu-divider"></div>
       <button type="button" data-profile-action="account"><span>◉</span><span>Account</span></button>
@@ -39,12 +54,8 @@
       <div class="profile-menu-divider"></div>
       <button type="button" class="profile-logout" data-profile-action="logout"><span>↪</span><span>Log out</span></button>
     </nav>
-  </aside>
-  <div class="scrim" id="scrim"></div>
-  <main class="main">
-    <header class="topbar">
-      <button class="icon-btn menu-btn" id="menuBtn" aria-label="فتح القائمة">☰</button>
-    </header>
+      </div>
+    </section>
     <section class="conversation" id="conversation">
       <div class="welcome" id="welcome">
         <h1>بماذا يمكنني مساعدتك؟</h1>
@@ -64,6 +75,6 @@
     </div>
   </main>
 </div>
-<script src="./app.js?v=20261222b"></script>
+<script src="./app.js?v=20261222c"></script>
 </body>
 </html>
