@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+from itertools import chain
 from pathlib import Path
 
 from tokenizers import Tokenizer
