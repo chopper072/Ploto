@@ -88,8 +88,22 @@ class PLOTOBrain:
     """Coordinates the three brains without presenting unsupported knowledge as fact."""
     KNOWLEDGE_CUES = (
         "ما هو", "ما هي", "من هو", "من هي", "لماذا", "كيف", "متى",
-        "أين", "اشرح", "عرّف", "ما سبب", "ما وظيفة", "كم"
+        "أين", "اشرح", "عرّف", "ما سبب", "ما وظيفة", "كم", "هل",
+        "ماذا", "what is", "who is", "why", "how", "when", "where",
+        "explain", "define", "how many", "what causes"
     )
+    SOCIAL_PREFIXES = (
+        "مرحبا", "مرحباً", "السلام عليكم", "صباح الخير", "مساء الخير",
+        "كيف حالك", "كيفك", "أهلا", "اهلا", "شكرا", "شكرًا",
+        "hello", "hi ", "hey", "how are you", "thank you"
+    )
+
+    @classmethod
+    def _is_knowledge_question(cls, message: str) -> bool:
+        normalized = message.casefold().strip()
+        if any(normalized.startswith(prefix) for prefix in cls.SOCIAL_PREFIXES):
+            return False
+        return any(cue in normalized for cue in cls.KNOWLEDGE_CUES)
 
     def __init__(self, language: LinguisticBrain, conversation: ConversationBrain,
                  knowledge: KnowledgeBrain, system_instruction: str = "أجب بوضوح وبالعربية عند استخدام العربية."):
@@ -102,7 +116,7 @@ class PLOTOBrain:
         if not isinstance(message, str) or not message.strip():
             raise ValueError("message must be non-empty")
         message = message.strip()
-        is_knowledge_question = any(cue in message for cue in self.KNOWLEDGE_CUES)
+        is_knowledge_question = self._is_knowledge_question(message)
         if is_knowledge_question:
             result = self.knowledge.answer(message)
             if result.get("grounded") and result.get("answer"):
