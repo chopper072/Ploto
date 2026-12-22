@@ -53,14 +53,14 @@ def iter_conversation_pairs(records: Iterable[dict], max_examples=2000):
             if not isinstance(message, dict):
                 continue
             role = str(message.get("role", "")).strip().lower()
-            content = re.sub(r"\\s+", " ", str(message.get("content", "")).strip())
+            content = re.sub(r"\s+", " ", str(message.get("content", "")).strip())
             if role == "assistant" and content and any(item[0] == "user" for item in history):
                 context = history[-6:]
                 lines = []
                 for previous_role, previous_content in context:
                     label = "المستخدم" if previous_role == "user" else "PLOTO"
                     lines.append(label + ": " + previous_content)
-                prompt = "\\n".join(lines) + "\\nPLOTO:"
+                prompt = "\n".join(lines) + "\nPLOTO:"
                 yield {
                     "instruction": "محادثة متعددة الأدوار",
                     "prompt": prompt,
