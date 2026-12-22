@@ -22,6 +22,13 @@ DEFAULT_TESTS = [
     "PLOTO AI V2 — Arabic and English test.",
     "الأرقام: 1234567890 | Symbols: @#$%&*()_+-=[]{}",
     "تَشْكِيلٌ عَرَبِيٌّ، وأحرف عربية متنوعة: أ إ آ ؤ ئ ة ى.",
+    "Bonjour, comment allez-vous? Voici un exemple français.",
+    "¿Cómo estás? El aprendizaje automático es interesante.",
+    "こんにちは。人工知能について説明してください。",
+    "你好，欢迎使用人工智能助手。",
+    "नमस्ते, कृपया सरल हिंदी में समझाएँ।",
+    "안녕하세요. 인공지능에 대해 설명해 주세요.",
+    "Привет! Расскажи о машинном обучении.",
 ]
 
 
@@ -63,7 +70,7 @@ def read_extra_jsonl_texts(paths):
                     continue
                 prompt = item.get("prompt") or item.get("instruction") or item.get("inputs") or ""
                 answer = item.get("response") or item.get("targets") or ""
-                text = (str(prompt).strip() + "\\n" + str(answer).strip()).strip()
+                text = (str(prompt).strip() + "\n" + str(answer).strip()).strip()
                 if text:
                     yield text
 
@@ -119,9 +126,8 @@ def main():
     print("Algorithm: Byte-level BPE")
 
     tokenizer.train_from_iterator(
-        read_jsonl_texts(data_path),
+        chain(read_jsonl_texts(data_path), read_extra_jsonl_texts(args.extra_jsonl)),
         trainer=trainer,
-        length=records,
     )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -157,7 +163,8 @@ def main():
         "actual_vocab_size": tokenizer.get_vocab_size(),
         "special_tokens": special_ids,
         "training_file": str(data_path),
-        "training_records": records,\n        "extra_jsonl_files": args.extra_jsonl,
+        "training_records": records,
+        "extra_jsonl_files": args.extra_jsonl,\n        "extra_jsonl_files": args.extra_jsonl,
         "round_trip_tests": len(DEFAULT_TESTS),
         "round_trip_passed": True,
         "normalization": "none",
