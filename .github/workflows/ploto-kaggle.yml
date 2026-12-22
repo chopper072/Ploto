@@ -1,0 +1,61 @@
+name: PLOTO Kaggle Automation
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "PLOTO_KAGGLE_SETUP.ipynb"
+
+permissions:
+  contents: read
+
+jobs:
+  run-kaggle-notebook:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KERNEL_ID: plotoai/notebook09fe46e217
+    steps:
+      - name: Check out PLOTO repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: python -m pip install --upgrade kaggle
+
+      - name: Pull existing Kaggle notebook and its settings
+        run: |
+          mkdir -p kaggle_kernel
+          kaggle kernels pull "$KAGGLE_KERNEL_ID" -p kaggle_kernel --metadata
+          test -f kaggle_kernel/kernel-metadata.json
+
+      - name: Replace notebook code with the version in GitHub
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          folder = Path("kaggle_kernel")
+          metadata_path = folder / "kernel-metadata.json"
+          metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
+          code_file = metadata.get("code_file")
+          if not code_file:
+              raise SystemExit("Kaggle metadata did not specify code_file")
+          source = Path("PLOTO_KAGGLE_SETUP.ipynb")
+          if not source.is_file():
+              raise SystemExit("PLOTO_KAGGLE_SETUP.ipynb is missing from the repository")
+          destination = folder / code_file
+          destination.parent.mkdir(parents=True, exist_ok=True)
+          destination.write_bytes(source.read_bytes())
+          print(f"Prepared {code_file}; preserved existing Kaggle metadata and dataset sources.")
+          PY
+
+      - name: Push and run PLOTO on Kaggle GPU
+        run: kaggle kernels push -p kaggle_kernel --timeout 3600 --accelerator NvidiaTeslaT4
