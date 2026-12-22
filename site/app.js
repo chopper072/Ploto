@@ -41,11 +41,16 @@ document.addEventListener('click',event=>{
 document.addEventListener('keydown',event=>{if(event.key==='Escape')closeProfileMenu()});
 document.querySelectorAll('[data-profile-action]').forEach(button=>button.addEventListener('click',()=>{
   const messages={
-    account:'صفحة الحساب ستتوفر عند إضافة نظام الحسابات.',
-    switch:'تغيير الحسابات سيتوفر بعد تفعيل تسجيل الدخول.',
-    customize:'تخصيص PLOTO قيد التطوير.',
-    settings:'إعدادات PLOTO التفصيلية ستتوفر قريبًا.',
-    help:'مركز المساعدة قيد الإعداد.',
+    account:'Account: ستتوفر تفاصيل الحساب عند إضافة نظام تسجيل الدخول.',
+    switch:'Switch account: تبديل الحسابات يحتاج إلى نظام حسابات.',
+    add:'Add account: إضافة حساب جديد ستتوفر بعد تفعيل تسجيل الدخول.',
+    plan:'My plan: لم يتم ربط نظام الاشتراكات بعد.',
+    usage:'Usage and limits: لم يتم ربط عدّاد الاستخدام والحدود بعد، لذلك لا توجد أرقام فعلية لعرضها.',
+    upgrade:'Upgrade plan: ستتوفر الخطط والترقية عند إعداد نظام الاشتراكات.',
+    customize:'Customize PLOTO: خيارات التخصيص قيد التطوير.',
+    settings:'Settings: صفحة الإعدادات التفصيلية قيد التطوير.',
+    help:'Help center: مركز المساعدة قيد الإعداد.',
+    privacy:'Terms and privacy: صفحات الشروط والخصوصية قيد الإعداد.',
     logout:'لا يوجد حساب مسجّل للدخول حاليًا.'
   };
   let notice=document.getElementById('profileNotice');
@@ -54,5 +59,5 @@ document.querySelectorAll('[data-profile-action]').forEach(button=>button.addEve
   notice.classList.add('show');
   closeProfileMenu();
   clearTimeout(window.plotoNoticeTimer);
-  window.plotoNoticeTimer=setTimeout(()=>notice.classList.remove('show'),2600);
+  window.plotoNoticeTimer=setTimeout(()=>notice.classList.remove('show'),3200);
 }));
