@@ -3,6 +3,7 @@
 # This is a retrieval layer; it does not pretend that retrieval is generative reasoning.
 
 import re
+import unicodedata
 import numpy as np
 
 _ARABIC_STOP = {
@@ -12,8 +13,21 @@ _ARABIC_STOP = {
     "يكون", "هي", "هم", "هناك", "عند", "بعد", "قبل", "بين", "كل",
 }
 
+def _normalize_arabic(text):
+    text = str(text).lower().replace("ـ", "")
+    text = "".join(
+        char for char in text
+        if unicodedata.category(char) != "Mn"
+    )
+    return (text.replace("أ", "ا").replace("إ", "ا")
+                .replace("آ", "ا").replace("ٱ", "ا")
+                .replace("ى", "ي").replace("ؤ", "و")
+                .replace("ئ", "ي"))
+
+
 def _tokens(text):
-    words = re.findall(r"[\u0600-\u06FFa-zA-Z0-9]+", str(text).lower())
+    normalized = _normalize_arabic(text)
+    words = re.findall(r"[\u0600-\u06FFa-zA-Z0-9]+", normalized)
     return {w for w in words if len(w) > 1 and w not in _ARABIC_STOP}
 
 def _split_sentences(text):
