@@ -183,3 +183,24 @@ body.settings-open .main{width:100%;min-height:100dvh;background:#000}
  .settings-screen{padding-top:28px!important}
  .settings-content{padding-left:32px;padding-right:32px}
 }
+
+
+/* Compact, slim settings rows */
+.settings-card>button{min-height:58px;padding:11px 22px;gap:15px;font-size:16px}
+.settings-icon{width:26px;flex-basis:26px;font-size:22px}
+.settings-value{font-size:15px}
+.settings-arrow{font-size:25px}
+.settings-feature{min-height:82px;padding:15px 22px;gap:15px}
+.settings-feature-copy{gap:5px}
+.settings-feature-copy b{font-size:16px}
+.settings-feature-copy small{font-size:13px}
+.settings-content{gap:20px}
+.settings-card{border-radius:26px}
+@media(max-width:600px){
+ .settings-card>button{min-height:56px;padding:10px 20px;font-size:15px;gap:14px}
+ .settings-icon{font-size:21px}
+ .settings-feature{min-height:78px;padding:14px 20px}
+ .settings-feature-copy b{font-size:16px}
+ .settings-feature-copy small{font-size:12px}
+ .settings-content{gap:20px}
+}
