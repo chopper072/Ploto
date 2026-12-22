@@ -42,6 +42,7 @@ class ThreeBrainTests(unittest.TestCase):
         result = brain.respond("ما هو البركان؟")
         self.assertEqual(result["route"], "knowledge")
         self.assertEqual(result["answer"], "المعلومة الموثقة.")
+        self.assertEqual(result["evidence"], [{"text": "دليل"}])
 
     def test_knowledge_abstention_falls_back_to_language(self):
         language = LinguisticBrain(FakeTokenizer(), lambda context, recent: 3)
