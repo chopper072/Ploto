@@ -9,7 +9,7 @@ on:
       - "PLOTO_KAGGLE_SETUP.ipynb"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   run-kaggle-notebook:
@@ -83,3 +83,87 @@ jobs:
             exit "$status"
           done
           exit 1
+
+      - name: Wait for Kaggle execution and download output files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p kaggle_output
+          completed=0
+          for attempt in $(seq 1 360); do
+            echo "Checking Kaggle execution status ($attempt/360)..."
+            set +e
+            status_output=$(kaggle kernels status "$KAGGLE_KERNEL_ID" 2>&1)
+            status_code=$?
+            set -e
+            echo "$status_output"
+            if [ "$status_code" -ne 0 ]; then
+              echo "Could not retrieve Kaggle execution status."
+              exit "$status_code"
+            fi
+            if echo "$status_output" | grep -Eqi 'COMPLETE|SUCCEEDED|SUCCESS'; then
+              completed=1
+              break
+            fi
+            if echo "$status_output" | grep -Eqi 'ERROR|FAILED|CANCELLED'; then
+              echo "Kaggle notebook execution did not complete successfully."
+              kaggle kernels logs "$KAGGLE_KERNEL_ID" || true
+              exit 1
+            fi
+            sleep 60
+          done
+          if [ "$completed" -ne 1 ]; then
+            echo "Timed out waiting for Kaggle execution after 6 hours."
+            kaggle kernels logs "$KAGGLE_KERNEL_ID" || true
+            exit 1
+          fi
+          echo "Kaggle execution completed. Downloading PLOTO reports..."
+          kaggle kernels output "$KAGGLE_KERNEL_ID" -p kaggle_output --force
+          find kaggle_output -maxdepth 2 -type f -printf '%p (%s bytes)\\n'
+          test -f kaggle_output/ploto_v7_generation_test.json
+          test -f kaggle_output/ploto_v7_training_report.json
+
+      - name: Publish Kaggle results to GitHub artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import base64
+          import os
+          from pathlib import Path
+          import requests
+
+          token = os.environ["GH_TOKEN"]
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "X-GitHub-Api-Version": "2022-11-28",
+          }
+          root = Path("kaggle_output")
+          names = [
+              "ploto_v7_generation_test.json",
+              "ploto_v7_training_report.json",
+              "ploto_v7_training_summary.txt",
+          ]
+          api = "https://api.github.com/repos/chopper072/Ploto/contents/"
+          for name in names:
+              path = root / name
+              if not path.is_file():
+                  print(f"Optional output not found: {name}")
+                  continue
+              url = api + "artifacts/" + name
+              existing = requests.get(url, headers=headers, params={"ref": "main"}, timeout=30)
+              sha = existing.json().get("sha") if existing.status_code == 200 else None
+              if existing.status_code not in (200, 404):
+                  existing.raise_for_status()
+              payload = {
+                  "message": f"Import Kaggle output: {name}",
+                  "content": base64.b64encode(path.read_bytes()).decode("ascii"),
+                  "branch": "main",
+              }
+              if sha:
+                  payload["sha"] = sha
+              response = requests.put(url, headers=headers, json=payload, timeout=60)
+              response.raise_for_status()
+              print(f"Published artifacts/{name}")
+          PY
