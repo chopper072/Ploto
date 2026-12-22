@@ -57,6 +57,9 @@ def conversation_pairs(rows, limit):
                 count+=1
                 if count>=limit:return
             if role in ("user","assistant") and content: history.append((role,content))
+# Backward-compatible public helper name used by the unit tests.
+iter_conversation_pairs = conversation_pairs
+
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--output",default="artifacts/ploto_multilingual_sft.jsonl")
