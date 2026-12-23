@@ -34,7 +34,9 @@ class LinguisticBrain:
         stop_ids = self.stop_token_ids | {int(token_id) for token_id in stop_ids}
         for _ in range(max(0, int(max_new_tokens))):
             context = generated[-self.max_context_tokens:]
-            token_id = int(self.next_token(context, generated[-64:]))
+            # Repetition penalties must apply to generated output, not the user's prompt.
+            new_tokens = generated[len(ids):]
+            token_id = int(self.next_token(context, new_tokens[-64:]))
             if token_id in stop_ids:
                 break
             generated.append(token_id)
