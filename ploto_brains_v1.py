@@ -89,8 +89,9 @@ class PLOTOBrain:
     KNOWLEDGE_CUES = (
         "ما هو", "ما هي", "من هو", "من هي", "لماذا", "كيف", "متى",
         "أين", "اشرح", "عرّف", "ما سبب", "ما وظيفة", "كم", "هل",
-        "ماذا", "what is", "who is", "why", "how", "when", "where",
-        "explain", "define", "how many", "what causes"
+        "ماذا", "واش", "شنو", "شو", "ايش", "إيش", "وش", "ازاي", "إزاي",
+        "ليه", "شلون", "اشلون", "what is", "who is", "why", "how", "when",
+        "where", "explain", "define", "how many", "what causes"
     )
     SOCIAL_PREFIXES = (
         "مرحبا", "مرحباً", "السلام عليكم", "صباح الخير", "مساء الخير",
@@ -98,9 +99,30 @@ class PLOTOBrain:
         "hello", "hi ", "hey", "how are you", "thank you"
     )
 
+    @staticmethod
+    def _clean_message(message: str) -> str:
+        return " ".join(
+            message.casefold().strip().replace("؟", "").replace("?", "")
+            .replace("!", "").replace(".", "").replace("،", "").split()
+        )
+
+    @classmethod
+    def _quick_reply(cls, message: str):
+        """Reliable small-talk replies for common greetings; keep them out of the LM."""
+        clean = cls._clean_message(message)
+        if clean in {"السلام عليكم", "سلام عليكم", "السلام", "assalamu alaikum"}:
+            return "وعليكم السلام ورحمة الله وبركاته! كيف أستطيع مساعدتك؟"
+        if clean in {"مرحبا", "مرحباً", "اهلا", "أهلا", "أهلاً", "هلا", "hello", "hi", "hey"}:
+            return "مرحبًا! سعيد بوجودك. كيف أستطيع مساعدتك؟"
+        if clean in {"كيف حالك", "كيفك", "واش راك", "واش راكي", "لاباس", "شلونك", "كيف الحال", "how are you"}:
+            return "أنا بخير، شكرًا لسؤالك! كيف يمكنني مساعدتك؟"
+        if clean in {"شكرا", "شكرًا", "مشكور", "يعطيك الصحة", "thanks", "thank you"}:
+            return "العفو! أنا هنا إذا احتجت إلى أي مساعدة."
+        return None
+
     @classmethod
     def _is_knowledge_question(cls, message: str) -> bool:
-        normalized = message.casefold().strip()
+        normalized = cls._clean_message(message)
         if any(normalized.startswith(prefix) for prefix in cls.SOCIAL_PREFIXES):
             return False
         return any(cue in normalized for cue in cls.KNOWLEDGE_CUES)
@@ -116,6 +138,12 @@ class PLOTOBrain:
         if not isinstance(message, str) or not message.strip():
             raise ValueError("message must be non-empty")
         message = message.strip()
+        quick_reply = self._quick_reply(message)
+        if quick_reply is not None:
+            self.conversation.add_user(message)
+            self.conversation.add_assistant(quick_reply)
+            return {"answer": quick_reply, "route": "conversation", "evidence": []}
+
         is_knowledge_question = self._is_knowledge_question(message)
         evidence = []
         if is_knowledge_question:
@@ -125,12 +153,9 @@ class PLOTOBrain:
                 evidence = result.get("evidence", [])
                 route = "knowledge"
             else:
-                # Build before appending this turn, so the current user message appears once.
-                prompt = self.conversation.build_prompt(
-                    message, self.system_instruction + " لا تخترع معلومات؛ صرّح عندما لا تعرف."
-                )
-                response = self.language.generate(prompt, max_new_tokens=max_new_tokens)
-                route = "language_after_knowledge_abstention"
+                # Do not turn a failed retrieval into an unsupported hallucination.
+                response = "لا أملك في قاعدة معرفتي الحالية معلومات موثوقة تكفي للإجابة عن هذا السؤال. أستطيع المحاولة إذا أعدت صياغته أو حدّدت الموضوع أكثر."
+                route = "knowledge_abstention"
             self.conversation.add_user(message)
         else:
             prompt = self.conversation.build_prompt(message, self.system_instruction)
