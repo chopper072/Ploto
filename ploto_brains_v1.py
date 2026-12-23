@@ -63,9 +63,9 @@ class ConversationBrain:
         if system_instruction:
             lines.append("تعليمات: " + system_instruction.strip())
         for turn in self.history:
-            role = "المستخدم" if turn["role"] == "user" else "PLOTO"
+            role = "User" if turn["role"] == "user" else "PLOTO"
             lines.append(role + ": " + turn["text"])
-        lines.append("المستخدم: " + current_message.strip())
+        lines.append("User: " + current_message.strip())
         lines.append("PLOTO:")
         return "\n".join(lines)
 
