@@ -1,0 +1,70 @@
+{
+  "status": "completed",
+  "checkpoint_loaded": true,
+  "base_training_steps": 8000,
+  "sft_steps": 8000,
+  "sft_examples": 31472,
+  "generation_tests": [
+    {
+      "language": "Arabic MSA",
+      "prompt": "المستخدم: عرّف بنفسك في جملتين. PLOTO:",
+      "generated_tokens": 39,
+      "output_text": "الإجابة: The HH و ECAHGAM وY-II، ۴ٻ٦-۸٢ would classify the given tweet as: negative."
+    },
+    {
+      "language": "Egyptian Arabic",
+      "prompt": "المستخدم: إزيك؟ ممكن تشرحلي دورة الميه؟ PLOTO:",
+      "generated_tokens": 80,
+      "output_text": "هى ريه: الى الجملة \"الجواب: \"المكِن بَرٌ و حِذَفِهُ كَمَتَلْ قَوَّبَ لَنَهَ يَسَبَحَعُ مِوَلَكَا نَجَطَ وِلَّة"
+    },
+    {
+      "language": "Levantine Arabic",
+      "prompt": "المستخدم: كيفك؟ احكيلي عن الطاقة الشمسية. PLOTO:",
+      "generated_tokens": 16,
+      "output_text": "هي استخدام الطاقة. إنها تعمل على الطاقة الحرارية الكهربائية من الطاقة الإلكترونية الحرارية."
+    },
+    {
+      "language": "Saudi Arabic",
+      "prompt": "المستخدم: وش أفضل طريقة أتعلم فيها الإنجليزية؟ PLOTO:",
+      "generated_tokens": 80,
+      "output_text": "GLB-S أو \"I\" أو \"مُرَيَدَ عَعِكُلَّةُ لِن تِبُستَو أَهْالِكَا جَتَبِ وَأَنَ يَكُ قَرِّم بَسُ وَنُتَى"
+    },
+    {
+      "language": "Algerian Arabic",
+      "prompt": "المستخدم: واش هي دورة الماء؟ PLOTO:",
+      "generated_tokens": 15,
+      "output_text": "يُقال عليه المفر على قفر في التقلك."
+    },
+    {
+      "language": "English",
+      "prompt": "User: Explain the water cycle simply. PLOTO:",
+      "generated_tokens": 80,
+      "output_text": "The the sell, bourts, and \"Unic\" and celecomus that a computing these to dicment is floct. In respontion of cultural is a holking or not have acportation as the meperss in a prok, national usizing seveling the hes different. The"
+    },
+    {
+      "language": "French",
+      "prompt": "Utilisateur: Explique le cycle de l’eau simplement. PLOTO:",
+      "generated_tokens": 31,
+      "output_text": "I-OD'A: Cle Biline qui a t'est leur, l’exques et fait du."
+    },
+    {
+      "language": "Spanish",
+      "prompt": "Usuario: Explica el ciclo del agua. PLOTO:",
+      "generated_tokens": 12,
+      "output_text": "NV (APIBo Hum)."
+    },
+    {
+      "language": "Hindi",
+      "prompt": "उपयोगकर्ता: जल चक्र को सरल भाषा में समझाइए। PLOTO:",
+      "generated_tokens": 54,
+      "output_text": "प्कारीत मुविय किण संद आत्म ही हो पर में के एक देपेल नए चियून बना में थि है।"
+    },
+    {
+      "language": "Chinese",
+      "prompt": "用户：请用简单的话解释水循环。 PLOTO:",
+      "generated_tokens": 9,
+      "output_text": "SGT，�的了"
+    }
+  ],
+  "note": "Automated smoke benchmark only. Outputs require human review; completion does not imply language fluency."
+}
