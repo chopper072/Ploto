@@ -36,13 +36,50 @@ jobs:
       - name: Install Kaggle CLI
         run: python -m pip install --upgrade kaggle
 
+      - name: Reuse completed Kaggle model output when available
+        id: existing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p kaggle_output
+          set +e
+          kaggle kernels output "$KAGGLE_KERNEL_ID" -p kaggle_output --force
+          output_status=$?
+          set -e
+          if [ "$output_status" -eq 0 ] && python - <<'PY'
+          from pathlib import Path
+          root = Path("kaggle_output")
+          required = [
+              "ploto_v7_checkpoint.pt",
+              "ploto_tokenizer_v2.json",
+              "wiki_embeddings_v2.npy",
+              "wiki_chunks_v2.json",
+              "ploto_v7_training_report.json",
+              "ploto_v7_generation_test.json",
+          ]
+          missing = [name for name in required if not any(root.rglob(name))]
+          if missing:
+              print("Existing Kaggle output is incomplete:", ", ".join(missing))
+              raise SystemExit(1)
+          print("All completed PLOTO model assets and reports are already available.")
+          PY
+          then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            rm -rf kaggle_output
+            mkdir -p kaggle_output
+          fi
+
       - name: Pull existing Kaggle notebook and its settings
+        if: steps.existing.outputs.ready != 'true'
         run: |
           mkdir -p kaggle_kernel
           kaggle kernels pull "$KAGGLE_KERNEL_ID" -p kaggle_kernel --metadata
           test -f kaggle_kernel/kernel-metadata.json
 
       - name: Replace notebook code with the version in GitHub
+        if: steps.existing.outputs.ready != 'true'
         run: |
           python - <<'PY'
           import json
@@ -64,6 +101,7 @@ jobs:
           PY
 
       - name: Push and run PLOTO on Kaggle GPU
+        if: steps.existing.outputs.ready != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -91,6 +129,7 @@ jobs:
           exit 1
 
       - name: Wait for Kaggle execution and download output files
+        if: steps.existing.outputs.ready != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -126,8 +165,22 @@ jobs:
           echo "Kaggle execution completed. Downloading PLOTO reports..."
           kaggle kernels output "$KAGGLE_KERNEL_ID" -p kaggle_output --force
           find kaggle_output -maxdepth 2 -type f -printf '%p (%s bytes)\\n'
-          test -f kaggle_output/ploto_v7_generation_test.json
-          test -f kaggle_output/ploto_v7_training_report.json
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("kaggle_output")
+          required = [
+              "ploto_v7_checkpoint.pt",
+              "ploto_tokenizer_v2.json",
+              "wiki_embeddings_v2.npy",
+              "wiki_chunks_v2.json",
+              "ploto_v7_generation_test.json",
+              "ploto_v7_training_report.json",
+          ]
+          missing = [name for name in required if not any(root.rglob(name))]
+          if missing:
+              raise SystemExit("Missing required Kaggle outputs: " + ", ".join(missing))
+          print("Verified all required model assets and reports recursively.")
+          PY
 
       - name: Publish Kaggle results to GitHub artifacts
         env:
