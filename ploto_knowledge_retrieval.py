@@ -41,8 +41,8 @@ def knowledge_answer(knowledge_db, question):
     min_overlap = 1 if len(query_terms) == 1 else max(2, (len(query_terms) + 3) // 4)
     candidates = []
     for title, text, rank in rows:
-        for sentence in re.split(r"(?<=[.!؟؛])\\s+|\\n+", str(text)):
-            sentence = re.sub(r"\\s+", " ", sentence).strip()
+        for sentence in re.split(r"(?<=[.!؟؛])\s+|\n+", str(text)):
+            sentence = re.sub(r"\s+", " ", sentence).strip()
             if len(sentence) < 35:
                 continue
             sentence_terms = set(terms(sentence))
