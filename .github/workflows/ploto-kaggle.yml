@@ -62,7 +62,13 @@ jobs:
           if missing:
               print("Existing Kaggle output is incomplete:", ", ".join(missing))
               raise SystemExit(1)
-          print("All completed PLOTO model assets and reports are already available.")
+          benchmark = next(root.rglob("ploto_v7_quality_benchmark.json"))
+          report = json.loads(benchmark.read_text(encoding="utf-8"))
+          expected_commit = os.environ.get("GITHUB_SHA", "")
+          if report.get("source_commit") != expected_commit:
+              print("Existing Kaggle output belongs to a different source commit; a fresh training run is required.")
+              raise SystemExit(1)
+          print("Existing PLOTO model output matches this exact source commit.")
           PY
           then
             echo "ready=true" >> "$GITHUB_OUTPUT"
@@ -167,6 +173,8 @@ jobs:
           kaggle kernels output "$KAGGLE_KERNEL_ID" -p kaggle_output --force
           find kaggle_output -maxdepth 2 -type f -printf '%p (%s bytes)\\n'
           python - <<'PY'
+          import json
+          import os
           from pathlib import Path
           root = Path("kaggle_output")
           required = [
