@@ -53,13 +53,14 @@ class ThreeBrainTests(unittest.TestCase):
         self.assertIn("لا أملك", result["answer"])
 
 
-    def test_knowledge_abstention_does_not_duplicate_current_message(self):
-        tokenizer = FakeTokenizer()
-        language = LinguisticBrain(tokenizer, lambda context, recent: 3)
+    def test_knowledge_abstention_does_not_generate_unsupported_text(self):
+        calls = []
+        language = LinguisticBrain(FakeTokenizer(), lambda context, recent: calls.append(1) or 3)
         knowledge = KnowledgeBrain(lambda q: {"answer": "", "grounded": False, "evidence": []})
         brain = PLOTOBrain(language, ConversationBrain(), knowledge)
-        brain.respond("لماذا؟")
-        self.assertEqual(tokenizer.last_prompt.count("المستخدم: لماذا؟"), 1)
+        result = brain.respond("لماذا؟")
+        self.assertEqual(result["route"], "knowledge_abstention")
+        self.assertEqual(calls, [])
 
 
     def test_language_brain_does_not_echo_prompt(self):
