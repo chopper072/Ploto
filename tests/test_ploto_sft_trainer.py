@@ -1,6 +1,6 @@
 import unittest
 
-from ploto_sft_trainer import build_sft_examples
+from ploto_sft_trainer import _default_prompt, build_sft_examples
 
 
 class FakeEncoding:
@@ -67,6 +67,21 @@ class PlotoSFTTrainerTests(unittest.TestCase):
             tokenizer,
         )
         self.assertEqual(tokenizer.encoded_texts[0], prompt)
+
+
+    def test_language_matched_default_prompts(self):
+        self.assertEqual(_default_prompt("كيف حالك؟", "arb"), "المستخدم: كيف حالك؟\\nPLOTO:")
+        self.assertEqual(_default_prompt("How are you?", "eng"), "User: How are you?\\nPLOTO:")
+        self.assertEqual(_default_prompt("Comment ça va ?", "fra"), "Utilisateur: Comment ça va ?\\nPLOTO:")
+
+    def test_instruction_uses_language_matched_role(self):
+        tokenizer = FakeTokenizer()
+        build_sft_examples(
+            [{"instruction": "Explain the water cycle.", "response": "Water evaporates.", "language_code": "eng"}],
+            tokenizer,
+            max_seq_len=128,
+        )
+        self.assertEqual(tokenizer.encoded_texts[0], "User: Explain the water cycle.\\nPLOTO:")
 
     def test_skips_empty_instruction_or_response(self):
         examples = build_sft_examples(
