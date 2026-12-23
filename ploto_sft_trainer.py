@@ -6,7 +6,7 @@ from pathlib import Path
 
 def _default_prompt(instruction, language_code=None):
     """Use one stable role marker across languages so training and inference match."""
-    return f"User: {instruction}\\nPLOTO:"
+    return f"User: {instruction}\nPLOTO:"
 
 def build_sft_examples(records, tokenizer, max_seq_len=384):
     """Encode instruction/response pairs and mask prompt tokens from the loss."""
@@ -195,7 +195,7 @@ def run_sft_finetuning(model, tokenizer, device, dataset_path, output_dir,
         "history": history,
         "checkpoint": str(checkpoint_path),
         "loss_masking": "assistant response tokens only",
-        "prompt_format": "language-matched user role; preserve explicit multi-turn prompts",
+        "prompt_format": "User: <instruction> followed by a real newline and PLOTO:",
     }
     report_path = output_dir / "ploto_v7_sft_report.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
