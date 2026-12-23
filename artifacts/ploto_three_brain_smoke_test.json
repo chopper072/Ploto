@@ -9,8 +9,8 @@
     {
       "prompt": "مرحبا، عرفني بنفسك.",
       "route": "conversation",
-      "answer": "دهر.",
-      "answer_length": 4
+      "answer": "الجواب: شحله من الكافي، يحب على الكافي والجملة الأولى.",
+      "answer_length": 54
     },
     {
       "prompt": "ما هي دورة الماء؟",
