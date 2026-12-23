@@ -123,6 +123,17 @@ class ThreeBrainTests(unittest.TestCase):
         self.assertEqual(brain.respond("كيف تتكون السحب؟")["route"], "knowledge")
 
 
+    def test_repetition_history_excludes_prompt_tokens(self):
+        tokenizer = FakeTokenizer()
+        seen = []
+        outputs = iter([7, 8, 99])
+        def next_token(context, recent):
+            seen.append(list(recent))
+            return next(outputs)
+        brain = LinguisticBrain(tokenizer, next_token)
+        brain.generate("سؤال يحتوي على كلمات", max_new_tokens=3)
+        self.assertEqual(seen, [[], [7], [7, 8]])
+
     def test_zero_token_limit_does_not_call_model(self):
         tokenizer = FakeTokenizer()
         calls = []
