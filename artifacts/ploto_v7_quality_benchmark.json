@@ -1,70 +1,70 @@
 {
   "status": "completed",
   "checkpoint_loaded": true,
-  "source_commit": "29523fa6f42ec1a78efac75fc0752b0bc79a3ea1",
-  "base_training_steps": 10000,
-  "sft_steps": 8000,
+  "source_commit": "7756971c2fe0566ba06873bffa48a08da2e932bd",
+  "base_training_steps": 50000,
+  "sft_steps": 20000,
   "sft_examples": 31472,
   "generation_tests": [
     {
       "language": "Arabic MSA",
       "prompt": "User: عرّف بنفسك في جملتين.\nPLOTO:",
-      "generated_tokens": 3,
-      "output_text": "العملة"
+      "generated_tokens": 11,
+      "output_text": "النّض من النحل إلى لون الشعر."
     },
     {
       "language": "Egyptian Arabic",
       "prompt": "User: إزيك؟ ممكن تشرحلي دورة الميه؟\nPLOTO:",
-      "generated_tokens": 13,
-      "output_text": "معواب : أينح، مشهورة فى الساعة."
+      "generated_tokens": 40,
+      "output_text": "يتم تقديم النص اللي بتعلم الحلم. أتمنى أكون جاوبتك على السؤال. الجواب هو طريقة لتفسير النص الفسيفس في كل يوم في اليوم من الأيام دي."
     },
     {
       "language": "Levantine Arabic",
       "prompt": "User: كيفك؟ احكيلي عن الطاقة الشمسية.\nPLOTO:",
-      "generated_tokens": 43,
-      "output_text": "تقبر العديد من الطاقة (الترونات)، أو مفريد، وإضاءة طاقة الرياح، من حيث يشكل الطاقة (تواض، والكيمياء) أو البوتاسيوم، والطيض في التالت."
+      "generated_tokens": 25,
+      "output_text": "المبيدات في الغلاف الجوي للأرض، فإن كوكب الأرض ملتياه درجة الحرارة العالية وتُسمى الأرض على الأرض."
     },
     {
       "language": "Saudi Arabic",
       "prompt": "User: وش أفضل طريقة أتعلم فيها الإنجليزية؟\nPLOTO:",
-      "generated_tokens": 42,
-      "output_text": "نغ، يُعتبرها في العالم. وهي هذه الأنواع الرئيسية، وهي تقدم مجموعة متنوعة من الموارد للبيئة مثل المطاعم والماء، أو الفاكهة أو مريحة أو الخالية للاسمات."
+      "generated_tokens": 22,
+      "output_text": "الاجابة هي تقنية تعليمية ومتعددة تعليمية متنوعة، وتطبيقات للأطفال، وموسيقى البرمجة."
     },
     {
       "language": "Algerian Arabic",
       "prompt": "User: واش هي دورة الماء؟\nPLOTO:",
-      "generated_tokens": 80,
-      "output_text": "الأمير الخَحِتْ مُنَا نَفُ مَقُلِّ إِدُّ وَلى عَطُ وَزَّمَمُدَت يَو رِعَك مُمَخِن حَو هَا خَهُلُ تَب أَرى يَ"
+      "generated_tokens": 19,
+      "output_text": "في دورة الماء هي دورة من الماء، وتُساعدة الحرارة في استكشافها."
     },
     {
       "language": "English",
       "prompt": "User: Explain the water cycle simply.\nPLOTO:",
       "generated_tokens": 80,
-      "output_text": "Dan, is opt is for the gords. In a stel (T) nustering: 1. 3-t. **R. Bellary of Eple to 4.2.5.00 - 4. It's flation of a stract with must to world to on the mefing. 3. This for the"
+      "output_text": "Ear of the area. Slimply, and one, and conditional data cycle or around-hopicership of modeling resutable involving more effects different change, softly expression of your two beworkings. Anctices area can also a c"
     },
     {
       "language": "French",
       "prompt": "User: Explique le cycle de l’eau simplement.\nPLOTO:",
-      "generated_tokens": 20,
-      "output_text": "V'est que le celedénés de la ges sieurie."
+      "generated_tokens": 80,
+      "output_text": "Quéqué la cycle de l’eau empresa que les armeales dans les forme d'une température portateurs et des commercialité et leur pour ses films instituations, comme les déparation de réfits de glocement fonde éleves. Electres sont les"
     },
     {
       "language": "Spanish",
       "prompt": "User: Explica el ciclo del agua.\nPLOTO:",
-      "generated_tokens": 54,
-      "output_text": "Usento por la mundo del el cuaa los vicida, endia que las conserozos. Seciones y de rede escrió el compresencia un plionalmente contrates."
+      "generated_tokens": 56,
+      "output_text": "El a clo más al lugar del agua fue una vida en la cuenta escrita que una conferido como el actima con un perso, y cocida de los marzo no rezon entre las argentos."
     },
     {
       "language": "Hindi",
       "prompt": "User: जल चक्र को सरल भाषा में समझाइए।\nPLOTO:",
-      "generated_tokens": 80,
-      "output_text": "आरा पीज्स मिक्षेपों के उपनाय में से से संनेते लोजी सांमध, इदियिजक त्यक्टल्द्यों में ख़ा, और भुवारतारत रगी एक है। जब"
+      "generated_tokens": 62,
+      "output_text": "ए हम ने एक सरल हिस्याग को प्रापों से बैट्कृति और सम्बन में शीरिषा जानका लेन वालाद करता है।"
     },
     {
       "language": "Chinese",
       "prompt": "User: 请用简单的话解释水循环。\nPLOTO:",
-      "generated_tokens": 80,
-      "output_text": "文国的地球朢�皔娅�功在司，尠、賙陁�具新兒。 �瓪�和么克兗不吖能犩亥逸，兴人庛腉�的是兣��"
+      "generated_tokens": 44,
+      "output_text": "这个话绕的话不回来为了解释宗到武只是听南生活和粡民具涑。"
     }
   ],
   "note": "Automated smoke benchmark only. Outputs require human review; completion does not imply language fluency."
