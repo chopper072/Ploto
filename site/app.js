@@ -18,7 +18,7 @@ function addMessage(text,kind){const node=document.createElement('div');node.cla
 function startChat(){activeChat=Date.now().toString();chats.unshift({id:activeChat,title:'محادثة جديدة',messages:[]});messages.replaceChildren();welcome.hidden=false;renderHistory();input.value='';input.style.height='auto';closeMenu();input.focus()}
 function loadChat(id){const chat=chats.find(c=>c.id===id);if(!chat)return;activeChat=id;messages.replaceChildren();welcome.hidden=chat.messages.length>0;chat.messages.forEach(m=>addMessage(m.text,m.kind));renderHistory();closeMenu()}
 newChat.addEventListener('click',startChat);
-const PLOTO_API_BASE='https://plotoai-ploto-inference.hf.space';
+const PLOTO_API_BASE='https://ploto-inference.onrender.com';
 let requestPending=false;
 async function sendMessage(value){
   if(!value.trim()||requestPending)return;
