@@ -4,12 +4,12 @@ SFT examples: 31472
 SFT steps: 8000
 Status: completed
 Steps: 10000
-Tokens: 16470116
+Tokens: 16468856
 Vocabulary: 24000
 Parameters: 20060160
-Final training loss: 5.126474380493164
-Final validation loss: 5.111721515655518
-Elapsed seconds: 385.91
+Final training loss: 4.89731502532959
+Final validation loss: 5.279914617538452
+Elapsed seconds: 413.47
 Generation test: completed
 Generated tokens: None
 Generated text: 
