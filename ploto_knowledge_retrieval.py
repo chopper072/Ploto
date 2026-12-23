@@ -37,6 +37,21 @@ def knowledge_answer(knowledge_db, question):
         (match_query,),
     ).fetchall()
 
+    # Some SQLite FTS builds tokenize Arabic clitics differently. If FTS
+    # returns no candidates, use a bounded literal fallback before abstaining.
+    if not rows:
+        like_clauses = []
+        params = []
+        for term in sorted(query_terms)[:4]:
+            like_clauses.append("text LIKE ?")
+            params.append("%" + term + "%")
+        if like_clauses:
+            rows = knowledge_db.execute(
+                "SELECT title, text, 0.0 AS rank FROM knowledge WHERE "
+                + " OR ".join(like_clauses) + " LIMIT 12",
+                tuple(params),
+            ).fetchall()
+
     # Multi-concept questions must be supported by the sentence itself, not
     # merely by an unrelated title elsewhere in the same long chunk.
     min_overlap = 1 if len(query_terms) == 1 else max(2, (len(query_terms) + 3) // 4)
