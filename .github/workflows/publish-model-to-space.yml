@@ -58,7 +58,7 @@ jobs:
               print(f"Prepared {name}: {destination.stat().st_size:,} bytes")
           PY
 
-      - name: Upload model and API to public Hugging Face Space
+      - name: Upload PLOTO model assets to a public Hugging Face model repository
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
@@ -76,24 +76,20 @@ jobs:
           namespace = identity.get("name")
           if not namespace:
               raise SystemExit("Could not determine the Hugging Face account owning HF_TOKEN.")
-          repo_id = f"{namespace}/ploto-inference"
+          repo_id = f"{namespace}/ploto-model"
           print(f"Publishing under the authenticated Hugging Face account: {namespace}")
-          api.create_repo(repo_id=repo_id, repo_type="space", space_sdk="docker", exist_ok=True, private=False)
+          api.create_repo(repo_id=repo_id, repo_type="model", exist_ok=True, private=False)
           api.upload_folder(
               repo_id=repo_id,
-              repo_type="space",
-              folder_path=".",
+              repo_type="model",
+              folder_path="artifacts",
               ignore_patterns=[
-                  ".git/**", ".github/**", "site/**", "tests/**",
-                  "*.ipynb", "kaggle_kernel/**", "kaggle_model_output/**",
-                  "artifacts/*.jsonl", "artifacts/*.txt",
-                  "artifacts/ploto_v7_training_report.json",
-                  "artifacts/ploto_v7_generation_test.json",
-                  "artifacts/ploto_v7_sft_report.json",
-                  "artifacts/ploto_multilingual_sft_data_report.json",
-                  "artifacts/ploto_three_brain_smoke_test.json",
+                  ".git/**", "*.jsonl", "*.txt", "*.log", "*.npy",
+                  "ploto_v7_training_report.json", "ploto_v7_generation_test.json",
+                  "ploto_v7_sft_report.json", "ploto_multilingual_sft_data_report.json",
+                  "ploto_three_brain_smoke_test.json",
               ],
               commit_message="Publish trained PLOTO V7 model and inference API",
           )
-          print("Published PLOTO API and trained assets.")
+          print("Published PLOTO model checkpoint, tokenizer, and knowledge chunks.")
           PY
