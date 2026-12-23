@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: ploto-inference
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements-inference.txt
+    startCommand: uvicorn ploto_api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PLOTO_MODEL_REPO_ID
+        value: ZSeven7482/ploto-model
+      - key: PLOTO_CPU_THREADS
+        value: "2"
+      - key: PLOTO_MAX_NEW_TOKENS
+        value: "96"
