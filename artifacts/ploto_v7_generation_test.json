@@ -1,0 +1,67 @@
+{
+  "status": "completed",
+  "checkpoint_loaded": true,
+  "tests": [
+    {
+      "language": "Arabic MSA",
+      "prompt": "المستخدم: عرّف بنفسك في جملتين. PLOTO:",
+      "generated_tokens": 13,
+      "output_text": "المستخدم: عرّف بنفسك في جملتين. PLOTO:2 : D - 3 + 3x = 12 + 1"
+    },
+    {
+      "language": "Egyptian Arabic",
+      "prompt": "المستخدم: إزيك؟ ممكن تشرحلي دورة الميه؟ PLOTO:",
+      "generated_tokens": 36,
+      "output_text": "المستخدم: إزيك؟ ممكن تشرحلي دورة الميه؟ PLOTO: \"هند ننا غافك، و سايش وها اللى.\nالإجابة: الجمل هي در مشى فيك هين و فى مثل: الجملة الأولى"
+    },
+    {
+      "language": "Levantine Arabic",
+      "prompt": "المستخدم: كيفك؟ احكيلي عن الطاقة الشمسية. PLOTO:",
+      "generated_tokens": 13,
+      "output_text": "المستخدم: كيفك؟ احكيلي عن الطاقة الشمسية. PLOTO:I would classify the given tweet as: negative: negative."
+    },
+    {
+      "language": "Saudi Arabic",
+      "prompt": "المستخدم: وش أفضل طريقة أتعلم فيها الإنجليزية؟ PLOTO:",
+      "generated_tokens": 14,
+      "output_text": "المستخدم: وش أفضل طريقة أتعلم فيها الإنجليزية؟ PLOTO: A. السؤال of the given tweet as: negative, negative."
+    },
+    {
+      "language": "Algerian Arabic",
+      "prompt": "المستخدم: واش هي دورة الماء؟ PLOTO:",
+      "generated_tokens": 28,
+      "output_text": "المستخدم: واش هي دورة الماء؟ PLOTO: The CDDAROFSHEHIIOI SLIDADAO DOPOCO."
+    },
+    {
+      "language": "English",
+      "prompt": "User: Explain the water cycle simply. PLOTO:",
+      "generated_tokens": 80,
+      "output_text": "User: Explain the water cycle simply. PLOTO: It a the comring the fost, a the w given text: 1: 2, or grual as an chen or for bee 4.0 5 = 4 = 20: 0 + 19/3 + 1 – 6 = 30== 4 = 3 + = 12 = 27 = 2 = 13 = 9 = 3 = 30 5 = 1 = 11 = + 10"
+    },
+    {
+      "language": "French",
+      "prompt": "Utilisateur: Explique le cycle de l’eau simplement. PLOTO:",
+      "generated_tokens": 64,
+      "output_text": "Utilisateur: Explique le cycle de l’eau simplement. PLOTO: Eracts et la becition – Moursique : Les un conpes, à des a torture, la vender, comme Cre (Pirc) Sél, qui le plus le ciction ou fonnementsis-mulment."
+    },
+    {
+      "language": "Spanish",
+      "prompt": "Usuario: Explica el ciclo del agua. PLOTO:",
+      "generated_tokens": 28,
+      "output_text": "Usuario: Explica el ciclo del agua. PLOTO: Jat, un vactoria Mamento rugirta de la Colcica oquato e M."
+    },
+    {
+      "language": "Hindi",
+      "prompt": "उपयोगकर्ता: जल चक्र को सरल भाषा में समझाइए। PLOTO:",
+      "generated_tokens": 80,
+      "output_text": "उपयोगकर्ता: जल चक्र को सरल भाषा में समझाइए। PLOTO: अदीर बेंन पव्थिकोज्सेपबली अनुपम वूलानी दोडंग्ट मुन आजि काई र सुताहरू न्र्छन्। या के प्रणन्या समुको परिम्"
+    },
+    {
+      "language": "Chinese",
+      "prompt": "用户：请用简单的话解释水循环。 PLOTO:",
+      "generated_tokens": 45,
+      "output_text": "用户：请用简单的话解释水循环。 PLOTO: 大能人丌在交为有躾，夫一棇�国刓储�期斪�獙�和数�。"
+    }
+  ],
+  "note": "Smoke tests only; human-reviewed benchmarks are required to establish language quality."
+}
