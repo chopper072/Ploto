@@ -4,63 +4,63 @@
   "tests": [
     {
       "language": "Arabic MSA",
-      "prompt": "User: عرّف بنفسك في جملتين. PLOTO:",
+      "prompt": "User: عرّف بنفسك في جملتين.\nPLOTO:",
       "generated_tokens": 12,
-      "output_text": "SWA kwalandelayo:  UMkosi wayline."
+      "output_text": "مُعرف عن السوقيات والأرجية."
     },
     {
       "language": "Egyptian Arabic",
-      "prompt": "User: إزيك؟ ممكن تشرحلي دورة الميه؟ PLOTO:",
-      "generated_tokens": 10,
-      "output_text": "من نفس المعنى، انسبتها؟"
+      "prompt": "User: إزيك؟ ممكن تشرحلي دورة الميه؟\nPLOTO:",
+      "generated_tokens": 14,
+      "output_text": "تحدها بتطليك ممكنق عن نفس المعنى؟"
     },
     {
       "language": "Levantine Arabic",
-      "prompt": "User: كيفك؟ احكيلي عن الطاقة الشمسية. PLOTO:",
-      "generated_tokens": 56,
-      "output_text": "R، مع ذلك و C. تينات من هذا الوب. التلوث الماء هي ميزات إلى الطاقة، بينما يحتوي في جميع الطاقة، ولكن إذا كان قد تحتوي على درجة الحرارة. يمكنك أيضًا من درجات حرارة الحرارة في الحليب والبيض والخلبات."
+      "prompt": "User: كيفك؟ احكيلي عن الطاقة الشمسية.\nPLOTO:",
+      "generated_tokens": 11,
+      "output_text": "I� ✈� �+3"
     },
     {
       "language": "Saudi Arabic",
-      "prompt": "User: وش أفضل طريقة أتعلم فيها الإنجليزية؟ PLOTO:",
-      "generated_tokens": 55,
-      "output_text": "SEADERPO UEKAGUSANYAILASDADLCOANTHADA (ATMSLIS) SAAMLALO-OTA CLBISIDA Bay"
+      "prompt": "User: وش أفضل طريقة أتعلم فيها الإنجليزية؟\nPLOTO:",
+      "generated_tokens": 7,
+      "output_text": "في حاجة عن نفس المعنى."
     },
     {
       "language": "Algerian Arabic",
-      "prompt": "User: واش هي دورة الماء؟ PLOTO:",
-      "generated_tokens": 80,
-      "output_text": "1.+1 و 1–2−1 نصل على 2 = 6 + 7 2 x) = 210 1x = 2 = 4)(3-10= 1: 10) 8 = 27 + 3 0) 9 = 2) 510 2 = 4 + 3 = 20 = 100 = 0 = 5} 3) = 3 =: 14 = 1.5 0."
+      "prompt": "User: واش هي دورة الماء؟\nPLOTO:",
+      "generated_tokens": 9,
+      "output_text": "تشمل الشمس حوالي 304 مليون دولار."
     },
     {
       "language": "English",
-      "prompt": "User: Explain the water cycle simply. PLOTO:",
-      "generated_tokens": 66,
-      "output_text": "the tle of other and a fonded. The bore in the to pown for the world. He is when cections of the religoles, and country: “Naders that to secial\" or the dight's light by an to world."
+      "prompt": "User: Explain the water cycle simply.\nPLOTO:",
+      "generated_tokens": 80,
+      "output_text": "The well, are holding gess. Hus the mind is mind to locers world to bore of twork. Iter, which by country, a through this bewage to rechest with ass and is the pight that ole, is or is rondy be in withowa. It as are a"
     },
     {
       "language": "French",
-      "prompt": "User: Explique le cycle de l’eau simplement. PLOTO:",
-      "generated_tokens": 72,
-      "output_text": "A: Lunsique livine et pei et de la protis, à se, cours cours. Criences pour des le ves des d'arée la compresent des la plus ses conx, mais rès le défécel parmement de jèphil."
+      "prompt": "User: Explique le cycle de l’eau simplement.\nPLOTO:",
+      "generated_tokens": 80,
+      "output_text": "Ang comfels sulturque et les pres condre de la soles pour du ruction de l'actions. Escement le crour écens d’est cette, par faur-pit peut que vessant sur la plus tivisieux, dépérédants. La quelse est ce des"
     },
     {
       "language": "Spanish",
-      "prompt": "User: Explica el ciclo del agua. PLOTO:",
-      "generated_tokens": 52,
-      "output_text": "El el el su el nudu ale de la essas se cro ende de un los termas más y el puamado. I la lemponeros la se muados el respones el tade."
+      "prompt": "User: Explica el ciclo del agua.\nPLOTO:",
+      "generated_tokens": 12,
+      "output_text": "La risposta: \"Avertito Bet\"."
     },
     {
       "language": "Hindi",
-      "prompt": "User: जल चक्र को सरल भाषा में समझाइए। PLOTO:",
+      "prompt": "User: जल चक्र को सरल भाषा में समझाइए।\nPLOTO:",
       "generated_tokens": 80,
-      "output_text": "1:0-3. विस्य में पुकाए कोतों क्रूमें मी व्क में सां कों है। एक जें हैंदी और अपने लेन्थिश विकों के यह उनके की है और समाए पर्वों म"
+      "output_text": "त्याकिन, वाम में बीज-र दाई जुषले एक संघ: होश म में खै कुएद करूष्थुण दस. अंस्क माइग इमों कवों कुहें जा भा दे एक प"
     },
     {
       "language": "Chinese",
-      "prompt": "User:请用简单的话解释水循环。 PLOTO:",
-      "generated_tokens": 61,
-      "output_text": "人仿躗的国的方，大成面一年柪�兛卻硼�、中頙�����、雴夽��，宦拰徱蔋常。"
+      "prompt": "User: 请用简单的话解释水循环。\nPLOTO:",
+      "generated_tokens": 26,
+      "output_text": "中面、大鏓襀和卉兺的繯化，夷。"
     }
   ],
   "note": "Smoke tests only; human-reviewed benchmarks are required to establish language quality."
