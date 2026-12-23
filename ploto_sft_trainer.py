@@ -4,6 +4,25 @@ import random
 from pathlib import Path
 
 
+def _default_prompt(instruction, language_code):
+    """Use a language-matched user role instead of training every language with Arabic labels."""
+    code = str(language_code or "").strip().lower()
+    roles = {
+        "arb": "المستخدم", "arq": "المستخدم", "arz": "المستخدم",
+        "apc": "المستخدم", "ars": "المستخدم", "ary": "المستخدم",
+        "acm": "المستخدم", "acq": "المستخدم", "ajp": "المستخدم",
+        "eng": "User", "fra": "Utilisateur", "spa": "Usuario",
+        "deu": "Nutzer", "por": "Usuário", "ita": "Utente",
+        "rus": "Пользователь", "hin": "उपयोगकर्ता", "zho": "用户",
+        "jpn": "ユーザー", "kor": "사용자", "urd": "صارف",
+        "tur": "Kullanıcı", "ind": "Pengguna", "vie": "Người dùng",
+        "tha": "ผู้ใช้", "ben": "ব্যবহারকারী", "swh": "Mtumiaji",
+        "nld": "Gebruiker", "pol": "Użytkownik", "ukr": "Користувач",
+    }
+    role = roles.get(code, "User")
+    return f"{role}: {instruction}\\nPLOTO:"
+
+
 def build_sft_examples(records, tokenizer, max_seq_len=384):
     """Encode instruction/response pairs and mask prompt tokens from the loss."""
     if max_seq_len < 8:
@@ -21,7 +40,7 @@ def build_sft_examples(records, tokenizer, max_seq_len=384):
             continue
         prompt_text = str(record.get("prompt", "")).strip()
         if not prompt_text:
-            prompt_text = "المستخدم: " + instruction + "\nPLOTO:"
+            prompt_text = _default_prompt(instruction, record.get("language_code", ""))
         prompt_ids = list(tokenizer.encode(prompt_text).ids)
         answer_ids = list(tokenizer.encode(response).ids)
         if not prompt_ids or not answer_ids:
@@ -191,6 +210,7 @@ def run_sft_finetuning(model, tokenizer, device, dataset_path, output_dir,
         "history": history,
         "checkpoint": str(checkpoint_path),
         "loss_masking": "assistant response tokens only",
+        "prompt_format": "language-matched user role; preserve explicit multi-turn prompts",
     }
     report_path = output_dir / "ploto_v7_sft_report.json"
     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
