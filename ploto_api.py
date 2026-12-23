@@ -146,6 +146,8 @@ def knowledge_answer(question):
     ).fetchall()
     candidates = []
     query_terms = set(terms)
+    # Require more than a generic one-word match for multi-concept questions.
+    min_overlap = 1 if len(query_terms) <= 1 else 2
     for title, text, rank in rows:
         sentences = re.split(r"(?<=[.!؟؛])\s+|\n+", text)
         for sentence in sentences:
@@ -153,7 +155,7 @@ def knowledge_answer(question):
             if len(sentence) < 35:
                 continue
             overlap = len(query_terms & set(_terms(title + " " + sentence)))
-            if overlap:
+            if overlap >= min_overlap:
                 candidates.append((overlap, title, sentence))
     candidates.sort(key=lambda item: item[0], reverse=True)
     evidence, seen = [], set()
@@ -163,9 +165,9 @@ def knowledge_answer(question):
             continue
         seen.add(key)
         evidence.append({"title": title, "text": sentence, "score": overlap})
-        if len(evidence) >= 4:
+        if len(evidence) >= 3:
             break
-    grounded = bool(evidence) and evidence[0]["score"] >= 1
+    grounded = bool(evidence) and evidence[0]["score"] >= min_overlap
     answer = " ".join(item["text"] for item in evidence) if grounded else ""
     return {
         "answer": answer,
