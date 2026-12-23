@@ -43,7 +43,8 @@ def build_sft_examples(records, tokenizer, max_seq_len=384):
         labels = sequence[1:]
         labels[: max(0, prompt_length - 1)] = [-100] * max(0, prompt_length - 1)
         if any(token != -100 for token in labels):
-            examples.append({"input_ids": input_ids, "labels": labels})
+            examples.append({"input_ids": input_ids, "labels": labels,
+                             "language_code": str(record.get("language_code", "unknown")).lower()})
     return examples
 
 
@@ -90,11 +91,23 @@ def run_sft_finetuning(model, tokenizer, device, dataset_path, output_dir,
     examples = load_sft_jsonl(dataset_path, tokenizer, max_seq_len=max_seq_len)
     if len(examples) < 100:
         raise RuntimeError(f"Not enough valid instruction examples: {len(examples)}")
-    random.Random(seed).shuffle(examples)
-    split = max(1, int(len(examples) * 0.95))
-    train_examples, val_examples = examples[:split], examples[split:]
-    if not val_examples:
-        raise RuntimeError("SFT validation split is empty.")
+    # Hold out examples within each language bucket so high-resource languages
+    # cannot dominate validation while smaller languages disappear from it.
+    language_buckets = {}
+    for example in examples:
+        language_buckets.setdefault(example.get("language_code", "unknown"), []).append(example)
+    split_rng = random.Random(seed)
+    train_examples, val_examples = [], []
+    for code in sorted(language_buckets):
+        bucket = language_buckets[code]
+        split_rng.shuffle(bucket)
+        holdout = max(1, int(round(len(bucket) * 0.05))) if len(bucket) >= 2 else 0
+        val_examples.extend(bucket[:holdout])
+        train_examples.extend(bucket[holdout:])
+    split_rng.shuffle(train_examples)
+    split_rng.shuffle(val_examples)
+    if not val_examples or not train_examples:
+        raise RuntimeError("SFT stratified train/validation split is empty.")
 
     pad_id = tokenizer.token_to_id("[PAD]")
     if pad_id is None:
@@ -103,6 +116,20 @@ def run_sft_finetuning(model, tokenizer, device, dataset_path, output_dir,
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=0.01)
     scaler = torch.amp.GradScaler("cuda", enabled=use_cuda)
     rng = random.Random(seed + 1)
+    # Use a fixed, language-stratified validation sample at every checkpoint.
+    # This removes metric noise from drawing new random batches on each evaluation.
+    validation_order = list(range(len(val_examples)))
+    random.Random(seed + 2).shuffle(validation_order)
+    validation_batch_count = min(16, max(1, (len(validation_order) + batch_size - 1) // batch_size))
+    validation_batches = []
+    for batch_index in range(validation_batch_count):
+        start = batch_index * batch_size
+        selected_ids = validation_order[start:start + batch_size]
+        if not selected_ids:
+            continue
+        validation_batches.append(collate_sft_batch(
+            [val_examples[index] for index in selected_ids], pad_id, device
+        ))
 
     def batch_from(source):
         selected = [source[rng.randrange(len(source))] for _ in range(batch_size)]
@@ -112,8 +139,7 @@ def run_sft_finetuning(model, tokenizer, device, dataset_path, output_dir,
         model.eval()
         values = []
         with torch.no_grad():
-            for _ in range(8):
-                xb, yb, mask = batch_from(val_examples)
+            for xb, yb, mask in validation_batches:
                 if use_cuda:
                     with torch.autocast(device_type="cuda", dtype=torch.float16):
                         logits = model(xb, src_key_padding_mask=mask)
@@ -188,6 +214,9 @@ def run_sft_finetuning(model, tokenizer, device, dataset_path, output_dir,
         "examples": len(examples),
         "train_examples": len(train_examples),
         "validation_examples": len(val_examples),
+        "validation_languages": sorted({item.get("language_code", "unknown") for item in val_examples}),
+        "validation_strategy": "stratified 5% per language; fixed deterministic validation batches",
+        "validation_batches": len(validation_batches),
         "steps": int(steps),
         "batch_size": int(batch_size),
         "max_sequence_length": int(max_seq_len),
