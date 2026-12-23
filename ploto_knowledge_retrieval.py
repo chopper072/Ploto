@@ -13,6 +13,7 @@ _STOP = {
 def terms(text):
     normalized = str(text).lower().replace("ـ", "")
     normalized = "".join(c for c in normalized if unicodedata.category(c) != "Mn")
+    normalized = "".join(c for c in normalized if not unicodedata.category(c).startswith("P"))
     normalized = (normalized.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
                   .replace("ٱ", "ا").replace("ى", "ي").replace("ؤ", "و")
                   .replace("ئ", "ي"))
