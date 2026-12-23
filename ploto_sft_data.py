@@ -52,7 +52,7 @@ def conversation_pairs(rows, limit):
             if not isinstance(msg,dict): continue
             role=clean(msg.get("role")).lower(); content=clean(msg.get("content"))
             if role=="assistant" and content and any(r=="user" for r,_ in history):
-                prompt="\n".join(("المستخدم" if r=="user" else "PLOTO")+": "+v for r,v in history[-6:])+"\nPLOTO:"
+                prompt="\n".join(("User" if r=="user" else "PLOTO")+": "+v for r,v in history[-6:])+"\nPLOTO:"
                 yield {"instruction":"multi-turn conversation","prompt":prompt,"response":content,"language_code":"arb","source":SMOL+"/"+SMOL_CONFIG}
                 count+=1
                 if count>=limit:return
