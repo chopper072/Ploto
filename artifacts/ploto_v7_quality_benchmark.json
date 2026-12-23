@@ -1,69 +1,70 @@
 {
   "status": "completed",
   "checkpoint_loaded": true,
-  "base_training_steps": 8000,
+  "source_commit": "4ee8d4cabf3290fcf5539d49c9b36f9a74acc1d9",
+  "base_training_steps": 10000,
   "sft_steps": 8000,
   "sft_examples": 31472,
   "generation_tests": [
     {
       "language": "Arabic MSA",
-      "prompt": "المستخدم: عرّف بنفسك في جملتين. PLOTO:",
-      "generated_tokens": 39,
-      "output_text": "الإجابة: The HH و ECAHGAM وY-II، ۴ٻ٦-۸٢ would classify the given tweet as: negative."
+      "prompt": "User: عرّف بنفسك في جملتين. PLOTO:",
+      "generated_tokens": 5,
+      "output_text": "المينك."
     },
     {
       "language": "Egyptian Arabic",
-      "prompt": "المستخدم: إزيك؟ ممكن تشرحلي دورة الميه؟ PLOTO:",
-      "generated_tokens": 80,
-      "output_text": "هى ريه: الى الجملة \"الجواب: \"المكِن بَرٌ و حِذَفِهُ كَمَتَلْ قَوَّبَ لَنَهَ يَسَبَحَعُ مِوَلَكَا نَجَطَ وِلَّة"
+      "prompt": "User: إزيك؟ ممكن تشرحلي دورة الميه؟ PLOTO:",
+      "generated_tokens": 36,
+      "output_text": "ب هغب اللي بيتر مشمن و حتي نى تليفك إروغ بيست. نى بي سي هي: في كل راق كوت."
     },
     {
       "language": "Levantine Arabic",
-      "prompt": "المستخدم: كيفك؟ احكيلي عن الطاقة الشمسية. PLOTO:",
-      "generated_tokens": 16,
-      "output_text": "هي استخدام الطاقة. إنها تعمل على الطاقة الحرارية الكهربائية من الطاقة الإلكترونية الحرارية."
+      "prompt": "User: كيفك؟ احكيلي عن الطاقة الشمسية. PLOTO:",
+      "generated_tokens": 19,
+      "output_text": "AI أو 3:1. درجة الحرارة، وO °فه (DR)"
     },
     {
       "language": "Saudi Arabic",
-      "prompt": "المستخدم: وش أفضل طريقة أتعلم فيها الإنجليزية؟ PLOTO:",
-      "generated_tokens": 80,
-      "output_text": "GLB-S أو \"I\" أو \"مُرَيَدَ عَعِكُلَّةُ لِن تِبُستَو أَهْالِكَا جَتَبِ وَأَنَ يَكُ قَرِّم بَسُ وَنُتَى"
+      "prompt": "User: وش أفضل طريقة أتعلم فيها الإنجليزية؟ PLOTO:",
+      "generated_tokens": 8,
+      "output_text": "أانية واحدة من نفس المعنى؟"
     },
     {
       "language": "Algerian Arabic",
-      "prompt": "المستخدم: واش هي دورة الماء؟ PLOTO:",
-      "generated_tokens": 15,
-      "output_text": "يُقال عليه المفر على قفر في التقلك."
+      "prompt": "User: واش هي دورة الماء؟ PLOTO:",
+      "generated_tokens": 80,
+      "output_text": "BCAIIIMAAMRTAA EAYSOANDGI UIEANIBERPHAM AII DIOBMAO IYMAANLAPIIAEA AIDLAARKA IGUAKKADAI KALAAAYH AJERUNNCM"
     },
     {
       "language": "English",
       "prompt": "User: Explain the water cycle simply. PLOTO:",
       "generated_tokens": 80,
-      "output_text": "The the sell, bourts, and \"Unic\" and celecomus that a computing these to dicment is floct. In respontion of cultural is a holking or not have acportation as the meperss in a prok, national usizing seveling the hes different. The"
+      "output_text": "\"We the witho you have is a vepin, and leced mea's sest to exs, the then mife from. It is conce's frox or, the lown, is pho is in a storly a rus, hore that: This bewell of a can praging gy roarter"
     },
     {
       "language": "French",
-      "prompt": "Utilisateur: Explique le cycle de l’eau simplement. PLOTO:",
-      "generated_tokens": 31,
-      "output_text": "I-OD'A: Cle Biline qui a t'est leur, l’exques et fait du."
+      "prompt": "User: Explique le cycle de l’eau simplement. PLOTO:",
+      "generated_tokens": 80,
+      "output_text": "Couur est, le prant des nite au sus lute d’AL Echeurs et la quèle par ennitation. La chelesse às les rilte devirin (T) l'unce de plus du temproiine. Ire seurs conqué de la plant qui des son décend"
     },
     {
       "language": "Spanish",
-      "prompt": "Usuario: Explica el ciclo del agua. PLOTO:",
-      "generated_tokens": 12,
-      "output_text": "NV (APIBo Hum)."
+      "prompt": "User: Explica el ciclo del agua. PLOTO:",
+      "generated_tokens": 76,
+      "output_text": "He eso un cecocico sellen del Sue, la infrican (Inte de Groche Nes de Wamriis Sacs Pourment), y cuédero diversie da di con comlato la sea. La Ruslialonia lensoles enbra."
     },
     {
       "language": "Hindi",
-      "prompt": "उपयोगकर्ता: जल चक्र को सरल भाषा में समझाइए। PLOTO:",
-      "generated_tokens": 54,
-      "output_text": "प्कारीत मुविय किण संद आत्म ही हो पर में के एक देपेल नए चियून बना में थि है।"
+      "prompt": "User: जल चक्र को सरल भाषा में समझाइए। PLOTO:",
+      "generated_tokens": 18,
+      "output_text": "कोडेलियारेक्न में हैं।"
     },
     {
       "language": "Chinese",
-      "prompt": "用户：请用简单的话解释水循环。 PLOTO:",
-      "generated_tokens": 9,
-      "output_text": "SGT，�的了"
+      "prompt": "User:请用简单的话解释水循环。 PLOTO:",
+      "generated_tokens": 11,
+      "output_text": "期处史�)"
     }
   ],
   "note": "Automated smoke benchmark only. Outputs require human review; completion does not imply language fluency."
