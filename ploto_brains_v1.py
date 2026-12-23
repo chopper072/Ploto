@@ -130,7 +130,7 @@ class PLOTOBrain:
         return any(cue in normalized for cue in cls.KNOWLEDGE_CUES)
 
     def __init__(self, language: LinguisticBrain, conversation: ConversationBrain,
-                 knowledge: KnowledgeBrain, system_instruction: str = "أجب بوضوح وبالعربية عند استخدام العربية."):
+                 knowledge: KnowledgeBrain, system_instruction: str = ""):
         self.language = language
         self.conversation = conversation
         self.knowledge = knowledge
