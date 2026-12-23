@@ -7,9 +7,9 @@ Steps: 10000
 Tokens: 16468856
 Vocabulary: 24000
 Parameters: 20060160
-Final training loss: 4.89731502532959
-Final validation loss: 5.279914617538452
-Elapsed seconds: 413.47
+Final training loss: 4.939183235168457
+Final validation loss: 5.376424113909404
+Elapsed seconds: 413.75
 Generation test: completed
 Generated tokens: None
 Generated text: 
