@@ -1,0 +1,66 @@
+{
+  "status": "completed",
+  "stage": "supervised_instruction_finetuning",
+  "datasets": [
+    "CohereLabs/aya_dataset",
+    "CohereLabs/aya_collection_language_split/algerian_arabic",
+    "AdaMLLab/smolkalam-arabic-conversational-sft"
+  ],
+  "license": "Apache-2.0",
+  "examples": 31472,
+  "train_examples": 29898,
+  "validation_examples": 1574,
+  "steps": 2000,
+  "batch_size": 8,
+  "max_sequence_length": 384,
+  "best_validation_loss": 4.583801716566086,
+  "history": [
+    {
+      "step": 1,
+      "train_loss": 4.883247375488281,
+      "validation_loss": 5.081652879714966
+    },
+    {
+      "step": 250,
+      "train_loss": 5.016715049743652,
+      "validation_loss": 5.084782958030701
+    },
+    {
+      "step": 500,
+      "train_loss": 4.046169281005859,
+      "validation_loss": 4.907796144485474
+    },
+    {
+      "step": 750,
+      "train_loss": 5.094715118408203,
+      "validation_loss": 4.776199519634247
+    },
+    {
+      "step": 1000,
+      "train_loss": 3.716445207595825,
+      "validation_loss": 4.834567666053772
+    },
+    {
+      "step": 1250,
+      "train_loss": 5.186723709106445,
+      "validation_loss": 4.848142862319946
+    },
+    {
+      "step": 1500,
+      "train_loss": 4.653205871582031,
+      "validation_loss": 4.897885382175446
+    },
+    {
+      "step": 1750,
+      "train_loss": 4.993856906890869,
+      "validation_loss": 4.705238401889801
+    },
+    {
+      "step": 2000,
+      "train_loss": 3.4445483684539795,
+      "validation_loss": 4.583801716566086
+    }
+  ],
+  "checkpoint": "/kaggle/working/Ploto/artifacts/ploto_v7_checkpoint.pt",
+  "loss_masking": "assistant response tokens only"
+}
