@@ -4,24 +4,9 @@ import random
 from pathlib import Path
 
 
-def _default_prompt(instruction, language_code):
-    """Use a language-matched user role instead of training every language with Arabic labels."""
-    code = str(language_code or "").strip().lower()
-    roles = {
-        "arb": "المستخدم", "arq": "المستخدم", "arz": "المستخدم",
-        "apc": "المستخدم", "ars": "المستخدم", "ary": "المستخدم",
-        "acm": "المستخدم", "acq": "المستخدم", "ajp": "المستخدم",
-        "eng": "User", "fra": "Utilisateur", "spa": "Usuario",
-        "deu": "Nutzer", "por": "Usuário", "ita": "Utente",
-        "rus": "Пользователь", "hin": "उपयोगकर्ता", "zho": "用户",
-        "jpn": "ユーザー", "kor": "사용자", "urd": "صارف",
-        "tur": "Kullanıcı", "ind": "Pengguna", "vie": "Người dùng",
-        "tha": "ผู้ใช้", "ben": "ব্যবহারকারী", "swh": "Mtumiaji",
-        "nld": "Gebruiker", "pol": "Użytkownik", "ukr": "Користувач",
-    }
-    role = roles.get(code, "User")
-    return f"{role}: {instruction}\\nPLOTO:"
-
+def _default_prompt(instruction, language_code=None):
+    """Use one stable role marker across languages so training and inference match."""
+    return f"User: {instruction}\\nPLOTO:"
 
 def build_sft_examples(records, tokenizer, max_seq_len=384):
     """Encode instruction/response pairs and mask prompt tokens from the loss."""
