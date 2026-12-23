@@ -70,9 +70,9 @@ class PlotoSFTTrainerTests(unittest.TestCase):
 
 
     def test_language_matched_default_prompts(self):
-        self.assertEqual(_default_prompt("كيف حالك؟", "arb"), "User: كيف حالك؟\\nPLOTO:")
-        self.assertEqual(_default_prompt("How are you?", "eng"), "User: How are you?\\nPLOTO:")
-        self.assertEqual(_default_prompt("Comment ça va ?", "fra"), "User: Comment ça va ?\\nPLOTO:")
+        self.assertEqual(_default_prompt("كيف حالك؟", "arb"), "User: كيف حالك؟\nPLOTO:")
+        self.assertEqual(_default_prompt("How are you?", "eng"), "User: How are you?\nPLOTO:")
+        self.assertEqual(_default_prompt("Comment ça va ?", "fra"), "User: Comment ça va ?\nPLOTO:")
 
     def test_instruction_uses_language_matched_role(self):
         tokenizer = FakeTokenizer()
@@ -81,7 +81,7 @@ class PlotoSFTTrainerTests(unittest.TestCase):
             tokenizer,
             max_seq_len=128,
         )
-        self.assertEqual(tokenizer.encoded_texts[0], "User: Explain the water cycle.\\nPLOTO:")
+        self.assertEqual(tokenizer.encoded_texts[0], "User: Explain the water cycle.\nPLOTO:")
 
     def test_skips_empty_instruction_or_response(self):
         examples = build_sft_examples(
