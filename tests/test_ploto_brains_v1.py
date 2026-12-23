@@ -49,7 +49,8 @@ class ThreeBrainTests(unittest.TestCase):
         knowledge = KnowledgeBrain(lambda q: {"answer": "", "grounded": False, "evidence": []})
         brain = PLOTOBrain(language, ConversationBrain(), knowledge)
         result = brain.respond("لماذا؟")
-        self.assertEqual(result["route"], "language_after_knowledge_abstention")
+        self.assertEqual(result["route"], "knowledge_abstention")
+        self.assertIn("لا أملك", result["answer"])
 
 
     def test_knowledge_abstention_does_not_duplicate_current_message(self):
@@ -93,6 +94,24 @@ class ThreeBrainTests(unittest.TestCase):
         })
         brain = PLOTOBrain(language, ConversationBrain(), knowledge)
         self.assertEqual(brain.respond("كيف حالك؟")["route"], "conversation")
+
+    def test_algerian_dialect_knowledge_question_uses_knowledge_route(self):
+        language = LinguisticBrain(FakeTokenizer(), lambda context, recent: 3)
+        knowledge = KnowledgeBrain(lambda q: {
+            "answer": "تدور الأرض حول الشمس.", "grounded": True, "evidence": []
+        })
+        brain = PLOTOBrain(language, ConversationBrain(), knowledge)
+        self.assertEqual(brain.respond("واش هي الشمس؟")["route"], "knowledge")
+
+    def test_common_greeting_gets_reliable_reply_without_lm(self):
+        calls = []
+        language = LinguisticBrain(FakeTokenizer(), lambda context, recent: calls.append(1) or 3)
+        knowledge = KnowledgeBrain(lambda q: {"answer": "", "grounded": False, "evidence": []})
+        brain = PLOTOBrain(language, ConversationBrain(), knowledge)
+        result = brain.respond("السلام عليكم")
+        self.assertEqual(result["route"], "conversation")
+        self.assertIn("وعليكم السلام", result["answer"])
+        self.assertEqual(calls, [])
 
     def test_factual_how_question_uses_knowledge_route(self):
         language = LinguisticBrain(FakeTokenizer(), lambda context, recent: 3)
