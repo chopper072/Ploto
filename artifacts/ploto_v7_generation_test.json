@@ -5,62 +5,62 @@
     {
       "language": "Arabic MSA",
       "prompt": "User: عرّف بنفسك في جملتين.\nPLOTO:",
-      "generated_tokens": 12,
-      "output_text": "مُعرف عن السوقيات والأرجية."
+      "generated_tokens": 3,
+      "output_text": "العملة"
     },
     {
       "language": "Egyptian Arabic",
       "prompt": "User: إزيك؟ ممكن تشرحلي دورة الميه؟\nPLOTO:",
-      "generated_tokens": 14,
-      "output_text": "تحدها بتطليك ممكنق عن نفس المعنى؟"
+      "generated_tokens": 13,
+      "output_text": "معواب : أينح، مشهورة فى الساعة."
     },
     {
       "language": "Levantine Arabic",
       "prompt": "User: كيفك؟ احكيلي عن الطاقة الشمسية.\nPLOTO:",
-      "generated_tokens": 11,
-      "output_text": "I� ✈� �+3"
+      "generated_tokens": 43,
+      "output_text": "تقبر العديد من الطاقة (الترونات)، أو مفريد، وإضاءة طاقة الرياح، من حيث يشكل الطاقة (تواض، والكيمياء) أو البوتاسيوم، والطيض في التالت."
     },
     {
       "language": "Saudi Arabic",
       "prompt": "User: وش أفضل طريقة أتعلم فيها الإنجليزية؟\nPLOTO:",
-      "generated_tokens": 7,
-      "output_text": "في حاجة عن نفس المعنى."
+      "generated_tokens": 42,
+      "output_text": "نغ، يُعتبرها في العالم. وهي هذه الأنواع الرئيسية، وهي تقدم مجموعة متنوعة من الموارد للبيئة مثل المطاعم والماء، أو الفاكهة أو مريحة أو الخالية للاسمات."
     },
     {
       "language": "Algerian Arabic",
       "prompt": "User: واش هي دورة الماء؟\nPLOTO:",
-      "generated_tokens": 9,
-      "output_text": "تشمل الشمس حوالي 304 مليون دولار."
+      "generated_tokens": 80,
+      "output_text": "الأمير الخَحِتْ مُنَا نَفُ مَقُلِّ إِدُّ وَلى عَطُ وَزَّمَمُدَت يَو رِعَك مُمَخِن حَو هَا خَهُلُ تَب أَرى يَ"
     },
     {
       "language": "English",
       "prompt": "User: Explain the water cycle simply.\nPLOTO:",
       "generated_tokens": 80,
-      "output_text": "The well, are holding gess. Hus the mind is mind to locers world to bore of twork. Iter, which by country, a through this bewage to rechest with ass and is the pight that ole, is or is rondy be in withowa. It as are a"
+      "output_text": "Dan, is opt is for the gords. In a stel (T) nustering: 1. 3-t. **R. Bellary of Eple to 4.2.5.00 - 4. It's flation of a stract with must to world to on the mefing. 3. This for the"
     },
     {
       "language": "French",
       "prompt": "User: Explique le cycle de l’eau simplement.\nPLOTO:",
-      "generated_tokens": 80,
-      "output_text": "Ang comfels sulturque et les pres condre de la soles pour du ruction de l'actions. Escement le crour écens d’est cette, par faur-pit peut que vessant sur la plus tivisieux, dépérédants. La quelse est ce des"
+      "generated_tokens": 20,
+      "output_text": "V'est que le celedénés de la ges sieurie."
     },
     {
       "language": "Spanish",
       "prompt": "User: Explica el ciclo del agua.\nPLOTO:",
-      "generated_tokens": 12,
-      "output_text": "La risposta: \"Avertito Bet\"."
+      "generated_tokens": 54,
+      "output_text": "Usento por la mundo del el cuaa los vicida, endia que las conserozos. Seciones y de rede escrió el compresencia un plionalmente contrates."
     },
     {
       "language": "Hindi",
       "prompt": "User: जल चक्र को सरल भाषा में समझाइए।\nPLOTO:",
       "generated_tokens": 80,
-      "output_text": "त्याकिन, वाम में बीज-र दाई जुषले एक संघ: होश म में खै कुएद करूष्थुण दस. अंस्क माइग इमों कवों कुहें जा भा दे एक प"
+      "output_text": "आरा पीज्स मिक्षेपों के उपनाय में से से संनेते लोजी सांमध, इदियिजक त्यक्टल्द्यों में ख़ा, और भुवारतारत रगी एक है। जब"
     },
     {
       "language": "Chinese",
       "prompt": "User: 请用简单的话解释水循环。\nPLOTO:",
-      "generated_tokens": 26,
-      "output_text": "中面、大鏓襀和卉兺的繯化，夷。"
+      "generated_tokens": 80,
+      "output_text": "文国的地球朢�皔娅�功在司，尠、賙陁�具新兒。 �瓪�和么克兗不吖能犩亥逸，兴人庛腉�的是兣��"
     }
   ],
   "note": "Smoke tests only; human-reviewed benchmarks are required to establish language quality."
