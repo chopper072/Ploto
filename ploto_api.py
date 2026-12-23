@@ -19,6 +19,7 @@ from pydantic import BaseModel, Field
 from tokenizers import Tokenizer
 
 from ploto_brains_v1 import LinguisticBrain, ConversationBrain, KnowledgeBrain, PLOTOBrain
+from ploto_knowledge_retrieval import knowledge_answer
 
 MODEL_REPO_ID = os.getenv("PLOTO_MODEL_REPO_ID", "ZSeven7482/ploto-model")
 MODEL_CACHE = Path(os.getenv("PLOTO_MODEL_CACHE", "/tmp/ploto-model"))
@@ -117,63 +118,6 @@ def _build_knowledge_index(chunks_path, db_path):
         connection.executemany("INSERT INTO knowledge(title, text) VALUES (?, ?)", batch)
         connection.commit()
     return connection
-
-
-def _terms(text):
-    normalized = str(text).lower().replace("ـ", "")
-    normalized = "".join(c for c in normalized if unicodedata.category(c) != "Mn")
-    normalized = (normalized.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا")
-                  .replace("ٱ", "ا").replace("ى", "ي").replace("ؤ", "و").replace("ئ", "ي"))
-    stop = {"ما", "ماذا", "من", "في", "على", "عن", "الى", "إلى", "هو", "هي",
-            "هذا", "هذه", "كيف", "لماذا", "هل", "الذي", "التي", "مع", "و", "ثم",
-            "the", "is", "are", "what", "why", "how", "and", "of", "to", "in"}
-    return list(dict.fromkeys(
-        word for word in re.findall(r"[\u0600-\u06FFa-zA-Z0-9]+", normalized)
-        if len(word) > 1 and word not in stop
-    ))
-
-
-def knowledge_answer(question):
-    terms = _terms(question)
-    if not terms:
-        return {"answer": "", "evidence": [], "grounded": False}
-    # FTS5 OR search tolerates different phrasing and supports Arabic and Latin terms.
-    match_query = " OR ".join('"' + term.replace('"', '""') + '"' for term in terms[:12])
-    rows = knowledge_db.execute(
-        "SELECT title, text, bm25(knowledge) AS rank FROM knowledge "
-        "WHERE knowledge MATCH ? ORDER BY rank LIMIT 8",
-        (match_query,),
-    ).fetchall()
-    candidates = []
-    query_terms = set(terms)
-    # Require more than a generic one-word match for multi-concept questions.
-    min_overlap = 1 if len(query_terms) <= 1 else 2
-    for title, text, rank in rows:
-        sentences = re.split(r"(?<=[.!؟؛])\s+|\n+", text)
-        for sentence in sentences:
-            sentence = re.sub(r"\s+", " ", sentence).strip()
-            if len(sentence) < 35:
-                continue
-            overlap = len(query_terms & set(_terms(title + " " + sentence)))
-            if overlap >= min_overlap:
-                candidates.append((overlap, title, sentence))
-    candidates.sort(key=lambda item: item[0], reverse=True)
-    evidence, seen = [], set()
-    for overlap, title, sentence in candidates:
-        key = sentence.casefold()
-        if key in seen:
-            continue
-        seen.add(key)
-        evidence.append({"title": title, "text": sentence, "score": overlap})
-        if len(evidence) >= 3:
-            break
-    grounded = bool(evidence) and evidence[0]["score"] >= min_overlap
-    answer = " ".join(item["text"] for item in evidence) if grounded else ""
-    return {
-        "answer": answer,
-        "evidence": evidence if grounded else [],
-        "grounded": grounded,
-    }
 
 
 def load_runtime():
