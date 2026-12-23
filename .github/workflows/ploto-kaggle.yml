@@ -56,6 +56,7 @@ jobs:
               "wiki_chunks_v2.json",
               "ploto_v7_training_report.json",
               "ploto_v7_generation_test.json",
+              "ploto_v7_quality_benchmark.json",
           ]
           missing = [name for name in required if not any(root.rglob(name))]
           if missing:
@@ -174,6 +175,7 @@ jobs:
               "wiki_embeddings_v2.npy",
               "wiki_chunks_v2.json",
               "ploto_v7_generation_test.json",
+              "ploto_v7_quality_benchmark.json",
               "ploto_v7_training_report.json",
           ]
           missing = [name for name in required if not any(root.rglob(name))]
@@ -201,6 +203,7 @@ jobs:
           root = Path("kaggle_output")
           names = [
               "ploto_v7_generation_test.json",
+              "ploto_v7_quality_benchmark.json",
               "ploto_v7_sft_report.json",
               "ploto_multilingual_sft_data_report.json",
               "ploto_v7_training_report.json",
