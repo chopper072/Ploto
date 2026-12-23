@@ -53,9 +53,9 @@ class PlotoSFTDataTests(unittest.TestCase):
         }]
         pairs = list(iter_conversation_pairs(rows, max_examples=10))
         self.assertEqual(len(pairs), 2)
-        self.assertIn("المستخدم: مرحبا", pairs[1]["prompt"])
+        self.assertIn("User: مرحبا", pairs[1]["prompt"])
         self.assertIn("PLOTO: أهلا بك", pairs[1]["prompt"])
-        self.assertIn("المستخدم: كيف حالك؟", pairs[1]["prompt"])
+        self.assertIn("User: كيف حالك؟", pairs[1]["prompt"])
         self.assertEqual(pairs[1]["response"], "أنا بخير")
 
     def test_writes_jsonl(self):
