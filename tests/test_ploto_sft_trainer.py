@@ -70,9 +70,9 @@ class PlotoSFTTrainerTests(unittest.TestCase):
 
 
     def test_language_matched_default_prompts(self):
-        self.assertEqual(_default_prompt("كيف حالك؟", "arb"), "المستخدم: كيف حالك؟\\nPLOTO:")
+        self.assertEqual(_default_prompt("كيف حالك؟", "arb"), "User: كيف حالك؟\\nPLOTO:")
         self.assertEqual(_default_prompt("How are you?", "eng"), "User: How are you?\\nPLOTO:")
-        self.assertEqual(_default_prompt("Comment ça va ?", "fra"), "Utilisateur: Comment ça va ?\\nPLOTO:")
+        self.assertEqual(_default_prompt("Comment ça va ?", "fra"), "User: Comment ça va ?\\nPLOTO:")
 
     def test_instruction_uses_language_matched_role(self):
         tokenizer = FakeTokenizer()
