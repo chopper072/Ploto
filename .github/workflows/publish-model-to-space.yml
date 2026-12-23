@@ -72,7 +72,12 @@ jobs:
           import os
           from huggingface_hub import HfApi
           api = HfApi(token=os.environ["HF_TOKEN"])
-          repo_id = "plotoai/ploto-inference"
+          identity = api.whoami()
+          namespace = identity.get("name")
+          if not namespace:
+              raise SystemExit("Could not determine the Hugging Face account owning HF_TOKEN.")
+          repo_id = f"{namespace}/ploto-inference"
+          print(f"Publishing under the authenticated Hugging Face account: {namespace}")
           api.create_repo(repo_id=repo_id, repo_type="space", space_sdk="docker", exist_ok=True, private=False)
           api.upload_folder(
               repo_id=repo_id,
