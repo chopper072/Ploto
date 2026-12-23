@@ -9,8 +9,8 @@
     {
       "prompt": "مرحبا، عرفني بنفسك.",
       "route": "conversation",
-      "answer": "المجر: هو:، أنا أن هذه الأعدط، أو خبتك، فلا تكون تفضعات معنا.",
-      "answer_length": 61
+      "answer": "دهر.",
+      "answer_length": 4
     },
     {
       "prompt": "ما هي دورة الماء؟",
