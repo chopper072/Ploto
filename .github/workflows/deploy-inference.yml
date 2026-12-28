@@ -2,16 +2,6 @@ name: Deploy PLOTO ZeroGPU inference Space
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - "app.py"
-      - "README.md"
-      - "requirements.txt"
-      - "ploto_api.py"
-      - "ploto_brains_v1.py"
-      - "ploto_knowledge_retrieval.py"
-      - ".github/workflows/deploy-inference.yml"
 
 permissions:
   contents: read
