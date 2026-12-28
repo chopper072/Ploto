@@ -45,7 +45,7 @@ class LinguisticBrain:
 
 
 class ConversationBrain:
-    def __init__(self, max_turns: int = 8):
+    def __init__(self, max_turns: int = 12):
         self.history = deque(maxlen=max(1, int(max_turns)))
 
     def add_user(self, text: str):
@@ -129,6 +129,27 @@ class PLOTOBrain:
             return False
         return any(cue in normalized for cue in cls.KNOWLEDGE_CUES)
 
+    FOLLOW_UP_CUES = (
+        "وماذا عن", "ماذا عنه", "وماذا", "تابع", "اكمل", "أكمل", "وضح اكثر",
+        "اشرح اكثر", "لم افهم", "لم أفهم", "وهل", "ومتى", "واين", "وأين",
+        "and what about", "what about", "tell me more", "continue", "explain more",
+        "why is that", "how about", "and then"
+    )
+
+    def _contextualize_follow_up(self, message: str) -> str:
+        """Attach the previous user topic to short follow-ups for better retrieval."""
+        normalized = self._clean_message(message)
+        if not any(cue in normalized for cue in self.FOLLOW_UP_CUES):
+            return message
+        previous_user = next(
+            (turn["text"] for turn in reversed(self.conversation.history)
+             if turn["role"] == "user"),
+            ""
+        )
+        if not previous_user:
+            return message
+        return previous_user + " " + message
+
     def __init__(self, language: LinguisticBrain, conversation: ConversationBrain,
                  knowledge: KnowledgeBrain, system_instruction: str = ""):
         self.language = language
@@ -146,10 +167,14 @@ class PLOTOBrain:
             self.conversation.add_assistant(quick_reply)
             return {"answer": quick_reply, "route": "conversation", "evidence": []}
 
-        is_knowledge_question = self._is_knowledge_question(message)
+        retrieval_question = self._contextualize_follow_up(message)
+        is_knowledge_question = (
+            self._is_knowledge_question(message)
+            or retrieval_question != message
+        )
         evidence = []
         if is_knowledge_question:
-            result = self.knowledge.answer(message)
+            result = self.knowledge.answer(retrieval_question)
             if result.get("grounded") and result.get("answer"):
                 response = result["answer"]
                 evidence = result.get("evidence", [])
