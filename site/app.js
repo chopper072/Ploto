@@ -9,15 +9,38 @@ const scrim=document.getElementById('scrim');
 const historyList=document.getElementById('historyList');
 const menuBtn=document.getElementById('menuBtn');
 const closeSide=document.getElementById('closeSide');
+const STORAGE_KEY='ploto_conversations_v1';
 let chats=[];
 let activeChat=null;
+function persistChats(){
+  try{
+    chats=chats.slice(0,40);
+    chats.forEach(chat=>{if(Array.isArray(chat.messages))chat.messages=chat.messages.slice(-120)});
+    localStorage.setItem(STORAGE_KEY,JSON.stringify({activeChat,chats}));
+  }catch(error){console.warn('PLOTO: could not save local conversations.',error)}
+}
+function restoreChats(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null');
+    if(!saved||!Array.isArray(saved.chats))return;
+    chats=saved.chats.filter(chat=>chat&&typeof chat.id==='string'&&Array.isArray(chat.messages))
+      .slice(0,40).map(chat=>({
+        id:chat.id,
+        title:typeof chat.title==='string'?chat.title:'محادثة',
+        sessionId:typeof chat.sessionId==='string'?chat.sessionId:'',
+        messages:chat.messages.filter(m=>m&&typeof m.text==='string'&&['user','system'].includes(m.kind))
+          .slice(-120)
+      }));
+    activeChat=chats.some(chat=>chat.id===saved.activeChat)?saved.activeChat:null;
+  }catch(error){chats=[];activeChat=null;console.warn('PLOTO: saved conversations could not be restored.',error)}
+}
 function closeMenu(){sidebar.classList.remove('open');scrim.classList.remove('show')}
 function openMenu(){sidebar.classList.add('open');scrim.classList.add('show')}
 menuBtn.addEventListener('click',openMenu);closeSide.addEventListener('click',closeMenu);scrim.addEventListener('click',closeMenu);
 function renderHistory(){historyList.replaceChildren();if(!chats.length){const empty=document.createElement('div');empty.className='empty-history';empty.textContent='لا توجد محادثات بعد';historyList.append(empty);return}chats.forEach(chat=>{const b=document.createElement('button');b.className='history-item'+(chat.id===activeChat?' active':'');b.type='button';const icon=document.createElement('span');icon.textContent='◷';const title=document.createElement('span');title.textContent=chat.title;b.append(icon,title);b.addEventListener('click',()=>loadChat(chat.id));historyList.append(b)})}
 function addMessage(text,kind){const node=document.createElement('div');node.className='message '+kind;if(kind==='system'){const label=document.createElement('span');label.className='notice-label';label.textContent='تنبيه من PLOTO';node.append(label)}node.append(document.createTextNode(text));messages.append(node);return node}
-function startChat(){activeChat=Date.now().toString();chats.unshift({id:activeChat,title:'محادثة جديدة',messages:[]});messages.replaceChildren();welcome.hidden=false;renderHistory();input.value='';input.style.height='auto';closeMenu();input.focus()}
-function loadChat(id){const chat=chats.find(c=>c.id===id);if(!chat)return;activeChat=id;messages.replaceChildren();welcome.hidden=chat.messages.length>0;chat.messages.forEach(m=>addMessage(m.text,m.kind));renderHistory();closeMenu()}
+function startChat(){activeChat=Date.now().toString();chats.unshift({id:activeChat,title:'محادثة جديدة',messages:[]});messages.replaceChildren();welcome.hidden=false;persistChats();renderHistory();input.value='';input.style.height='auto';closeMenu();input.focus()}
+function loadChat(id){const chat=chats.find(c=>c.id===id);if(!chat)return;activeChat=id;messages.replaceChildren();welcome.hidden=chat.messages.length>0;chat.messages.forEach(m=>addMessage(m.text,m.kind));persistChats();renderHistory();closeMenu()}
 newChat.addEventListener('click',startChat);
 const PLOTO_SPACE=window.PLOTO_GRADIO_URL||'ZSeven7482/ploto-inference';
 let plotoClientPromise=null;
@@ -39,6 +62,7 @@ async function sendMessage(value){
   if(chat.messages.length===0)chat.title=value.slice(0,36);
   welcome.hidden=true;
   chat.messages.push({text:value,kind:'user'});
+  persistChats();
   addMessage(value,'user');
   const pendingNode=addMessage('يفكر PLOTO الآن...','system');
   pendingNode.classList.add('pending');
@@ -53,6 +77,7 @@ async function sendMessage(value){
     if(!data.answer)throw new Error('لم يصل رد صالح من محرك PLOTO.');
     chat.sessionId=data.conversation_id||chat.sessionId;
     chat.messages.push({text:data.answer,kind:'system'});
+    persistChats();
     pendingNode.textContent=data.answer;
     pendingNode.classList.remove('pending');
     if(data.route==='knowledge'&&Array.isArray(data.evidence)&&data.evidence.length){
@@ -64,20 +89,22 @@ async function sendMessage(value){
   }catch(error){
     const message='تعذر الاتصال بعقل PLOTO حاليًا. قد تكون جلسة Kaggle قيد التشغيل أو انتهت مهلة الخادم المؤقت. حاول مجددًا بعد قليل. ('+error.message+')';
     chat.messages.push({text:message,kind:'system'});
+    persistChats();
     pendingNode.textContent=message;
     pendingNode.classList.remove('pending');
   }finally{
+    persistChats();
     requestPending=false;
     sendBtn.disabled=false;
     renderHistory();
   }
 }
-function thirty(){return 36}
 form.addEventListener('submit',e=>{e.preventDefault();const value=input.value.trim();if(!value)return;sendMessage(value);input.value='';input.style.height='auto';input.focus()});
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,180)+'px'});
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();form.requestSubmit()}});
 document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;form.requestSubmit()}));
-renderHistory();
+restoreChats();
+if(activeChat)loadChat(activeChat);else renderHistory();
 
 const profileSettings=document.getElementById('profileSettings');
 const settingsScreen=document.getElementById('settingsScreen');
