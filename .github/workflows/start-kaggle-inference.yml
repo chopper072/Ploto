@@ -1,0 +1,82 @@
+name: Start temporary PLOTO inference on Kaggle GPU
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publish trained PLOTO model to Hugging Face"]
+    types: [completed]
+
+permissions:
+  contents: write
+
+jobs:
+  start-inference:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_KERNEL_ID: plotoai/ploto-inference
+    steps:
+      - name: Check out PLOTO
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Kaggle CLI
+        run: python -m pip install --upgrade kaggle
+
+      - name: Start PLOTO inference server on Kaggle GPU
+        run: |
+          set -euo pipefail
+          if [ -z "$KAGGLE_API_TOKEN" ]; then
+            echo "::error::KAGGLE_API_TOKEN is missing from repository Actions secrets."
+            exit 1
+          fi
+          kaggle kernels push -p kaggle_inference --timeout 10800 --accelerator NvidiaTeslaT4
+
+      - name: Read the temporary Gradio URL from live Kaggle logs
+        id: endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          timeout 1200 kaggle kernels logs "$KAGGLE_KERNEL_ID" --follow > kaggle-live.log 2>&1 &
+          log_pid=$!
+          endpoint=""
+          for attempt in $(seq 1 240); do
+            endpoint=$(grep -Eo 'https://[A-Za-z0-9-]+\.gradio\.live' kaggle-live.log | tail -n 1 || true)
+            if [ -n "$endpoint" ]; then
+              break
+            fi
+            if ! kill -0 "$log_pid" 2>/dev/null; then
+              break
+            fi
+            sleep 5
+          done
+          if [ -z "$endpoint" ]; then
+            cat kaggle-live.log || true
+            echo "::error::The Kaggle inference kernel did not publish a Gradio URL within 20 minutes."
+            exit 1
+          fi
+          kill "$log_pid" 2>/dev/null || true
+          echo "url=$endpoint" >> "$GITHUB_OUTPUT"
+          echo "PLOTO live endpoint: $endpoint"
+
+      - name: Update the PLOTO website endpoint
+        env:
+          PLOTO_ENDPOINT: ${{ steps.endpoint.outputs.url }}
+        run: |
+          set -euo pipefail
+          cat > site/ploto-config.js <<EOF
+          window.PLOTO_GRADIO_URL = "$PLOTO_ENDPOINT";
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/ploto-config.js
+          git commit -m "Connect PLOTO website to live Kaggle inference"
+          git push origin HEAD:main
