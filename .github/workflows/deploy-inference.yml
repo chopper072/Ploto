@@ -1,15 +1,16 @@
-name: Deploy PLOTO inference API
+name: Deploy PLOTO ZeroGPU inference Space
 
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths:
+      - "app.py"
+      - "README.md"
+      - "requirements.txt"
       - "ploto_api.py"
       - "ploto_brains_v1.py"
       - "ploto_knowledge_retrieval.py"
-      - "Dockerfile"
-      - "requirements-inference.txt"
       - ".github/workflows/deploy-inference.yml"
 
 permissions:
@@ -29,32 +30,29 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
-            echo "::error::HF_TOKEN is missing. Add the Hugging Face write token to repository Actions secrets."
+            echo "::error::HF_TOKEN is missing from repository Actions secrets."
             exit 1
           fi
-      - name: Install Hugging Face Hub
-        run: python -m pip install --upgrade huggingface_hub
-      - name: Create or update the PLOTO inference Space
+      - name: Create and deploy PLOTO on free ZeroGPU
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           set -euo pipefail
+          python -m pip install --upgrade huggingface_hub
           python - <<'PY'
           import os
           from huggingface_hub import HfApi
 
           api = HfApi(token=os.environ["HF_TOKEN"])
-          identity = api.whoami()
-          namespace = identity.get("name")
+          namespace = api.whoami().get("name")
           if namespace != "ZSeven7482":
-              raise SystemExit(
-                  f"HF_TOKEN belongs to {namespace!r}, but the trained model is published under ZSeven7482."
-              )
+              raise SystemExit(f"Unexpected Hugging Face account: {namespace!r}")
           repo_id = f"{namespace}/ploto-inference"
           api.create_repo(
               repo_id=repo_id,
               repo_type="space",
-              space_sdk="docker",
+              space_sdk="gradio",
+              space_hardware="zero-a10g",
               exist_ok=True,
               private=False,
           )
@@ -65,14 +63,18 @@ jobs:
               ignore_patterns=[
                   ".git/**", ".github/**", "site/**", "tests/**",
                   "*.ipynb", "kaggle_kernel/**", "kaggle_output/**",
-                  "artifacts/*.jsonl", "artifacts/*.txt",
+                  "Dockerfile", "render.yaml", "requirements-inference.txt",
+                  "artifacts/*.jsonl", "artifacts/*.txt", "artifacts/*.log",
+                  "artifacts/*.pt", "artifacts/*.npy",
                   "artifacts/ploto_v7_training_report.json",
                   "artifacts/ploto_v7_generation_test.json",
                   "artifacts/ploto_v7_sft_report.json",
                   "artifacts/ploto_multilingual_sft_data_report.json",
                   "artifacts/ploto_three_brain_smoke_test.json",
               ],
-              commit_message="Deploy PLOTO inference API",
+              commit_message="Deploy PLOTO on free Hugging Face ZeroGPU",
           )
-          print(f"Deployed PLOTO inference API to https://{namespace.lower()}-ploto-inference.hf.space")
+          runtime = api.get_space_runtime(repo_id=repo_id)
+          print(f"Space: https://huggingface.co/spaces/{repo_id}")
+          print(f"Runtime stage: {runtime.stage}; hardware: {runtime.hardware}")
           PY
