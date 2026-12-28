@@ -71,25 +71,24 @@ jobs:
           set -euo pipefail
           kernel_ref="${KAGGLE_KERNEL_ID}/${KERNEL_VERSION}"
           echo "Following logs for ${kernel_ref}"
-          timeout 1500 kaggle kernels logs "$kernel_ref" --follow > kaggle-live.log 2>&1 &
-          log_pid=$!
           endpoint=""
-          for attempt in $(seq 1 300); do
+          for attempt in $(seq 1 90); do
+            set +e
+            timeout 45 kaggle kernels logs "$kernel_ref" > kaggle-live.log 2>&1
+            log_status=$?
+            set -e
             endpoint=$(grep -Eo 'https://[A-Za-z0-9-]+\.gradio\.live' kaggle-live.log | tail -n 1 || true)
             if [ -n "$endpoint" ]; then
               break
             fi
-            if ! kill -0 "$log_pid" 2>/dev/null; then
-              break
-            fi
-            sleep 5
+            echo "Gradio URL not visible yet (poll $attempt, log status $log_status)."
+            sleep 10
           done
           if [ -z "$endpoint" ]; then
             cat kaggle-live.log || true
-            echo "::error::No Gradio URL was found in logs for ${kernel_ref}."
+            echo "::error::No Gradio URL was found in polled logs for ${kernel_ref}."
             exit 1
           fi
-          kill "$log_pid" 2>/dev/null || true
           echo "url=$endpoint" >> "$GITHUB_OUTPUT"
           echo "PLOTO live endpoint captured."
 
