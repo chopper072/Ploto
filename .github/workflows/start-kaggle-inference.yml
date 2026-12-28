@@ -1,6 +1,11 @@
 name: Start temporary PLOTO inference on Kaggle GPU
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "kaggle_inference/**"
+      - ".github/workflows/start-kaggle-inference.yml"
   workflow_dispatch:
   workflow_run:
     workflows: ["Publish trained PLOTO model to Hugging Face"]
