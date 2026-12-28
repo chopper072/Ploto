@@ -62,6 +62,13 @@ class ThreeBrainTests(unittest.TestCase):
         self.assertEqual(result["route"], "knowledge_abstention")
         self.assertEqual(calls, [])
 
+    def test_knowledge_abstention_uses_english_for_english_question(self):
+        language = LinguisticBrain(FakeTokenizer(), lambda context, recent: 3)
+        knowledge = KnowledgeBrain(lambda q: {"answer": "", "grounded": False, "evidence": []})
+        brain = PLOTOBrain(language, ConversationBrain(), knowledge)
+        result = brain.respond("Why is the sky blue?")
+        self.assertIn("I don't have enough reliable information", result["answer"])
+
 
     def test_language_brain_does_not_echo_prompt(self):
         tokenizer = FakeTokenizer()
