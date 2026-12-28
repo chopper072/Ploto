@@ -162,7 +162,7 @@ class PLOTOBrain:
     @staticmethod
     def _knowledge_abstention(message: str) -> str:
         """Abstain clearly in the user's likely language when retrieval has no evidence."""
-        if re.search(r"[\\u0600-\\u06FF]", message):
+        if re.search(r"[\u0600-\u06FF]", message):
             return (
                 "لا أملك في قاعدة معرفتي الحالية معلومات موثوقة تكفي للإجابة عن هذا السؤال. "
                 "إذا حدّدت الموضوع أكثر، سأحاول مساعدتك."
