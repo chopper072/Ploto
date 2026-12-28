@@ -130,16 +130,17 @@ class PLOTOBrain:
         return any(cue in normalized for cue in cls.KNOWLEDGE_CUES)
 
     FOLLOW_UP_CUES = (
-        "وماذا عن", "ماذا عنه", "وماذا", "تابع", "اكمل", "أكمل", "وضح اكثر",
-        "اشرح اكثر", "لم افهم", "لم أفهم", "وهل", "ومتى", "واين", "وأين",
-        "and what about", "what about", "tell me more", "continue", "explain more",
-        "why is that", "how about", "and then"
+        "ماذا عنه", "ماذا عنها", "وماذا عنه", "وماذا عنها", "اشرح اكثر",
+        "وضح اكثر", "لم افهم", "لم أفهم", "اكمل الشرح", "تابع الشرح",
+        "and what about it", "what about it", "how about that", "tell me more",
+        "continue", "explain more", "why is that", "and then"
     )
 
     def _contextualize_follow_up(self, message: str) -> str:
-        """Attach the previous user topic to short follow-ups for better retrieval."""
+        """Resolve pronoun-only follow-ups without mixing in a new named topic."""
         normalized = self._clean_message(message)
-        if not any(cue in normalized for cue in self.FOLLOW_UP_CUES):
+        is_elliptical = any(cue in normalized for cue in self.FOLLOW_UP_CUES)
+        if not is_elliptical:
             return message
         previous_user = next(
             (turn["text"] for turn in reversed(self.conversation.history)
