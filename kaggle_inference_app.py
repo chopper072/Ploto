@@ -17,8 +17,7 @@ def respond(message: str, conversation_id: str = ""):
 
 
 with gr.Blocks(title="PLOTO AI") as demo:
-    gr.Markdown("# PLOTO AI
-Live inference service")
+    gr.Markdown("# PLOTO AI\\nLive inference service")
     message = gr.Textbox(label="Message")
     conversation_id = gr.Textbox(label="Conversation ID (optional)")
     result = gr.JSON(label="PLOTO response")
