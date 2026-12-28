@@ -167,7 +167,7 @@ def get_session(conversation_id):
                 return conversation_id, existing
     session_id = conversation_id or str(uuid.uuid4())
     language = LinguisticBrain(tokenizer, make_next_token, max_context_tokens=model.context_size)
-    conversation = ConversationBrain(max_turns=8)
+    conversation = ConversationBrain(max_turns=12)
     brain = PLOTOBrain(language, conversation, KnowledgeBrain(lambda question: knowledge_answer(knowledge_db, question)))
     with sessions_lock:
         sessions[session_id] = brain
