@@ -4,6 +4,7 @@ The language brain is model-agnostic: a small adapter supplies next-token infere
 The knowledge brain only returns evidence-backed material from the V14 retriever.
 """
 from collections import deque
+import re
 from typing import Callable, Optional
 
 
