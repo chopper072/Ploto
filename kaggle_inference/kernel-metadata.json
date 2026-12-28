@@ -1,5 +1,5 @@
 {
-  "id": "plotoai/ploto-inference",
+  "id": "plotoai/ploto-ai-live-inference",
   "title": "PLOTO AI Live Inference",
   "code_file": "PLOTO_INFERENCE_KAGGLE.ipynb",
   "language": "python",
