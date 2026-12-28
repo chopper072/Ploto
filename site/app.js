@@ -1,3 +1,4 @@
+import { Client } from 'https://cdn.jsdelivr.net/npm/@gradio/client@2.9.0/dist/index.min.js';
 const form=document.getElementById('chatForm');
 const input=document.getElementById('messageInput');
 const messages=document.getElementById('messages');
@@ -18,7 +19,18 @@ function addMessage(text,kind){const node=document.createElement('div');node.cla
 function startChat(){activeChat=Date.now().toString();chats.unshift({id:activeChat,title:'محادثة جديدة',messages:[]});messages.replaceChildren();welcome.hidden=false;renderHistory();input.value='';input.style.height='auto';closeMenu();input.focus()}
 function loadChat(id){const chat=chats.find(c=>c.id===id);if(!chat)return;activeChat=id;messages.replaceChildren();welcome.hidden=chat.messages.length>0;chat.messages.forEach(m=>addMessage(m.text,m.kind));renderHistory();closeMenu()}
 newChat.addEventListener('click',startChat);
-const PLOTO_API_BASE='https://zseven7482-ploto-inference.hf.space';
+const PLOTO_SPACE='ZSeven7482/ploto-inference';
+let plotoClientPromise=null;
+function getPlotoClient(){
+  if(!plotoClientPromise){
+    plotoClientPromise=Client.connect(PLOTO_SPACE,{
+      space_status:status=>{
+        if(status.status!=='running') console.info('PLOTO Space:',status.status,status.message||'');
+      }
+    });
+  }
+  return plotoClientPromise;
+}
 let requestPending=false;
 async function sendMessage(value){
   if(!value.trim()||requestPending)return;
@@ -35,13 +47,9 @@ async function sendMessage(value){
   sendBtn.disabled=true;
   renderHistory();
   try{
-    const response=await fetch(PLOTO_API_BASE+'/chat',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({message:value,conversation_id:chat.sessionId||null,max_new_tokens:96})
-    });
-    const data=await response.json().catch(()=>({}));
-    if(!response.ok)throw new Error(data.detail||('HTTP '+response.status));
+    const client=await getPlotoClient();
+    const result=await client.predict('/respond',[value,chat.sessionId||'']);
+    const data=result.data&&result.data[0] ? result.data[0] : {};
     if(!data.answer)throw new Error('لم يصل رد صالح من محرك PLOTO.');
     chat.sessionId=data.conversation_id||chat.sessionId;
     chat.messages.push({text:data.answer,kind:'system'});
@@ -54,7 +62,7 @@ async function sendMessage(value){
       pendingNode.prepend(source);
     }
   }catch(error){
-    const message='تعذر الاتصال بعقل PLOTO حاليًا. قد يكون خادم النموذج لم يُنشر بعد أو أنه يستيقظ. حاول مجددًا بعد قليل. ('+error.message+')';
+    const message='تعذر الاتصال بعقل PLOTO حاليًا. قد تكون مساحة ZeroGPU قيد التشغيل أو أن حصتها اليومية انتهت. حاول مجددًا بعد قليل. ('+error.message+')';
     chat.messages.push({text:message,kind:'system'});
     pendingNode.textContent=message;
     pendingNode.classList.remove('pending');
