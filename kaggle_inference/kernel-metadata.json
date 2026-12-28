@@ -1,0 +1,13 @@
+{
+  "id": "plotoai/ploto-inference",
+  "title": "PLOTO AI Live Inference",
+  "code_file": "PLOTO_INFERENCE_KAGGLE.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": false,
+  "enable_gpu": true,
+  "enable_internet": true,
+  "dataset_sources": [],
+  "competition_sources": [],
+  "kernel_sources": []
+}
