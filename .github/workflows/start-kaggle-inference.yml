@@ -1,4 +1,4 @@
-name: Start temporary PLOTO inference on Kaggle GPU
+name: Start temporary PLOTO inference on Kaggle CPU
 
 on:
   push:
@@ -36,7 +36,7 @@ jobs:
       - name: Install Kaggle CLI
         run: python -m pip install --upgrade kaggle
 
-      - name: Start PLOTO inference server on Kaggle GPU
+      - name: Start PLOTO inference server on Kaggle CPU
         id: push
         shell: bash
         run: |
@@ -46,7 +46,7 @@ jobs:
             exit 1
           fi
           set +e
-          kaggle kernels push -p kaggle_inference --timeout 10800 --accelerator NvidiaTeslaT4 > kaggle-push.log 2>&1
+          kaggle kernels push -p kaggle_inference --timeout 10800 > kaggle-push.log 2>&1
           push_status=$?
           set -e
           cat kaggle-push.log
