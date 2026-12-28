@@ -5,62 +5,62 @@
     {
       "language": "Arabic MSA",
       "prompt": "User: عرّف بنفسك في جملتين.\nPLOTO:",
-      "generated_tokens": 11,
-      "output_text": "النّض من النحل إلى لون الشعر."
+      "generated_tokens": 80,
+      "output_text": "الاجابة فالأفادي هو الانشافي (عندة: ) حيث إن الانشافي (عند) هو الانشائي (تختاله) وهو أكبر من ٣٠، إذ يتحصل على شكله الداخلي، ثم تتخزفي عليه عن سطح الحياة. ثم يبين النيت معالجته (الأرسان)، حيث أنه يتأكل من"
     },
     {
       "language": "Egyptian Arabic",
       "prompt": "User: إزيك؟ ممكن تشرحلي دورة الميه؟\nPLOTO:",
-      "generated_tokens": 40,
-      "output_text": "يتم تقديم النص اللي بتعلم الحلم. أتمنى أكون جاوبتك على السؤال. الجواب هو طريقة لتفسير النص الفسيفس في كل يوم في اليوم من الأيام دي."
+      "generated_tokens": 5,
+      "output_text": "تغيثه"
     },
     {
       "language": "Levantine Arabic",
       "prompt": "User: كيفك؟ احكيلي عن الطاقة الشمسية.\nPLOTO:",
-      "generated_tokens": 25,
-      "output_text": "المبيدات في الغلاف الجوي للأرض، فإن كوكب الأرض ملتياه درجة الحرارة العالية وتُسمى الأرض على الأرض."
+      "generated_tokens": 8,
+      "output_text": "المكونات: كوكب المشتري."
     },
     {
       "language": "Saudi Arabic",
       "prompt": "User: وش أفضل طريقة أتعلم فيها الإنجليزية؟\nPLOTO:",
-      "generated_tokens": 22,
-      "output_text": "الاجابة هي تقنية تعليمية ومتعددة تعليمية متنوعة، وتطبيقات للأطفال، وموسيقى البرمجة."
+      "generated_tokens": 15,
+      "output_text": "الاجابة هي: الأحمر من الجريئة وهو المفضل."
     },
     {
       "language": "Algerian Arabic",
       "prompt": "User: واش هي دورة الماء؟\nPLOTO:",
-      "generated_tokens": 19,
-      "output_text": "في دورة الماء هي دورة من الماء، وتُساعدة الحرارة في استكشافها."
+      "generated_tokens": 12,
+      "output_text": "تعتبر دورة الماء المتجمل الليمون."
     },
     {
       "language": "English",
       "prompt": "User: Explain the water cycle simply.\nPLOTO:",
       "generated_tokens": 80,
-      "output_text": "Ear of the area. Slimply, and one, and conditional data cycle or around-hopicership of modeling resutable involving more effects different change, softly expression of your two beworkings. Anctices area can also a c"
+      "output_text": "The water cyclefly us to the entermining cycle of innovate ancians and is until focus, cycle both with microving. However, a whether it was algorithms when kids or predictarful various of personal name and we could"
     },
     {
       "language": "French",
       "prompt": "User: Explique le cycle de l’eau simplement.\nPLOTO:",
-      "generated_tokens": 80,
-      "output_text": "Quéqué la cycle de l’eau empresa que les armeales dans les forme d'une température portateurs et des commercialité et leur pour ses films instituations, comme les déparation de réfits de glocement fonde éleves. Electres sont les"
+      "generated_tokens": 52,
+      "output_text": "Le cycle de l’eau appelée au constitutione, mais écroût (UO), le roi à ce sous les scier qui moit dans l'être mouvement."
     },
     {
       "language": "Spanish",
       "prompt": "User: Explica el ciclo del agua.\nPLOTO:",
-      "generated_tokens": 56,
-      "output_text": "El a clo más al lugar del agua fue una vida en la cuenta escrita que una conferido como el actima con un perso, y cocida de los marzo no rezon entre las argentos."
+      "generated_tokens": 80,
+      "output_text": "Donco del agua de la oblicro a un papel fundamental o descre en el primerdo con cultura. En lideró que es el romoción del dinado, también está constituido como una considícias independencia del agático. El anocido como la oblico por los h"
     },
     {
       "language": "Hindi",
       "prompt": "User: जल चक्र को सरल भाषा में समझाइए।\nPLOTO:",
-      "generated_tokens": 62,
-      "output_text": "ए हम ने एक सरल हिस्याग को प्रापों से बैट्कृति और सम्बन में शीरिषा जानका लेन वालाद करता है।"
+      "generated_tokens": 80,
+      "output_text": "जक्र को सरल भाषा में समझाइस की हुआ था. क्रिटिश सरकार शिवाओं के संगठन न रहती थी, तरह बंधनों के अधिक प्रकृति रूप में समझाए।"
     },
     {
       "language": "Chinese",
       "prompt": "User: 请用简单的话解释水循环。\nPLOTO:",
-      "generated_tokens": 44,
-      "output_text": "这个话绕的话不回来为了解释宗到武只是听南生活和粡民具涑。"
+      "generated_tokens": 28,
+      "output_text": "这样的话成立，是一科喜其比年有村江宮。"
     }
   ],
   "note": "Smoke tests only; human-reviewed benchmarks are required to establish language quality."
