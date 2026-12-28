@@ -25,6 +25,9 @@ MODEL_REPO_ID = os.getenv("PLOTO_MODEL_REPO_ID", "ZSeven7482/ploto-model")
 MODEL_CACHE = Path(os.getenv("PLOTO_MODEL_CACHE", "/tmp/ploto-model"))
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MAX_NEW_TOKENS = int(os.getenv("PLOTO_MAX_NEW_TOKENS", "96"))
+PLOTO_TEMPERATURE = max(0.1, float(os.getenv("PLOTO_TEMPERATURE", "0.70")))
+PLOTO_TOP_K = max(1, int(os.getenv("PLOTO_TOP_K", "20")))
+PLOTO_REPETITION_PENALTY = max(1.0, float(os.getenv("PLOTO_REPETITION_PENALTY", "1.12")))
 torch.set_num_threads(max(1, int(os.getenv("PLOTO_CPU_THREADS", "2"))))
 
 
@@ -149,11 +152,12 @@ def make_next_token(context_ids, recent_ids):
             recent = torch.tensor(sorted(set(recent_ids)), dtype=torch.long, device=DEVICE)
             logits[:, recent] = torch.where(
                 logits[:, recent] < 0,
-                logits[:, recent] * 1.10,
-                logits[:, recent] / 1.10,
+                logits[:, recent] * PLOTO_REPETITION_PENALTY,
+                logits[:, recent] / PLOTO_REPETITION_PENALTY,
             )
-        logits = logits / 0.85
-        values, indices = torch.topk(logits, k=min(40, logits.shape[-1]), dim=-1)
+        # Lower-variance decoding is a safer default for this compact model.
+        logits = logits / PLOTO_TEMPERATURE
+        values, indices = torch.topk(logits, k=min(PLOTO_TOP_K, logits.shape[-1]), dim=-1)
         probs = torch.softmax(values, dim=-1)
         chosen = torch.multinomial(probs, num_samples=1)
         return int(indices.gather(-1, chosen).item())
