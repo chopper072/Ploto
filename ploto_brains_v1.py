@@ -158,6 +158,30 @@ class PLOTOBrain:
         self.knowledge = knowledge
         self.system_instruction = system_instruction
 
+    @staticmethod
+    def _knowledge_abstention(message: str) -> str:
+        """Abstain clearly in the user's likely language when retrieval has no evidence."""
+        if re.search(r"[\\u0600-\\u06FF]", message):
+            return (
+                "لا أملك في قاعدة معرفتي الحالية معلومات موثوقة تكفي للإجابة عن هذا السؤال. "
+                "إذا حدّدت الموضوع أكثر، سأحاول مساعدتك."
+            )
+        normalized = message.casefold()
+        if any(word in normalized for word in ("bonjour", "explique", "pourquoi", "comment", "est-ce")):
+            return (
+                "Je n’ai pas suffisamment d’informations fiables dans ma base de connaissances "
+                "actuelle pour répondre. Vous pouvez préciser le sujet."
+            )
+        if any(word in normalized for word in ("hola", "explica", "por qué", "como", "qué es")):
+            return (
+                "No tengo información fiable suficiente en mi base de conocimientos actual "
+                "para responder. Puedes precisar el tema."
+            )
+        return (
+            "I don't have enough reliable information in my current knowledge base to answer "
+            "that confidently. Please clarify the topic and I'll try to help."
+        )
+
     def respond(self, message: str, max_new_tokens: int = 96):
         if not isinstance(message, str) or not message.strip():
             raise ValueError("message must be non-empty")
@@ -182,7 +206,7 @@ class PLOTOBrain:
                 route = "knowledge"
             else:
                 # Do not turn a failed retrieval into an unsupported hallucination.
-                response = "لا أملك في قاعدة معرفتي الحالية معلومات موثوقة تكفي للإجابة عن هذا السؤال. أستطيع المحاولة إذا أعدت صياغته أو حدّدت الموضوع أكثر."
+                response = self._knowledge_abstention(message)
                 route = "knowledge_abstention"
             self.conversation.add_user(message)
         else:
