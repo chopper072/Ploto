@@ -2,6 +2,15 @@ name: Deploy PLOTO inference API
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ploto_api.py"
+      - "ploto_brains_v1.py"
+      - "ploto_knowledge_retrieval.py"
+      - "Dockerfile"
+      - "requirements-inference.txt"
+      - ".github/workflows/deploy-inference.yml"
 
 permissions:
   contents: read
@@ -9,6 +18,7 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,21 +29,35 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           if [ -z "$HF_TOKEN" ]; then
-            echo "::error::Add HF_TOKEN in GitHub repository Actions secrets before deploying."
+            echo "::error::HF_TOKEN is missing. Add the Hugging Face write token to repository Actions secrets."
             exit 1
           fi
       - name: Install Hugging Face Hub
         run: python -m pip install --upgrade huggingface_hub
-      - name: Create or update the PLOTO Docker Space
+      - name: Create or update the PLOTO inference Space
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
+          set -euo pipefail
           python - <<'PY'
           import os
           from huggingface_hub import HfApi
+
           api = HfApi(token=os.environ["HF_TOKEN"])
-          repo_id = "plotoai/ploto-inference"
-          api.create_repo(repo_id=repo_id, repo_type="space", space_sdk="docker", exist_ok=True, private=False)
+          identity = api.whoami()
+          namespace = identity.get("name")
+          if namespace != "ZSeven7482":
+              raise SystemExit(
+                  f"HF_TOKEN belongs to {namespace!r}, but the trained model is published under ZSeven7482."
+              )
+          repo_id = f"{namespace}/ploto-inference"
+          api.create_repo(
+              repo_id=repo_id,
+              repo_type="space",
+              space_sdk="docker",
+              exist_ok=True,
+              private=False,
+          )
           api.upload_folder(
               repo_id=repo_id,
               repo_type="space",
@@ -48,7 +72,7 @@ jobs:
                   "artifacts/ploto_multilingual_sft_data_report.json",
                   "artifacts/ploto_three_brain_smoke_test.json",
               ],
-              commit_message="Deploy PLOTO inference service and model assets",
+              commit_message="Deploy PLOTO inference API",
           )
-          print("Uploaded PLOTO inference service to Hugging Face Spaces.")
+          print(f"Deployed PLOTO inference API to https://{namespace.lower()}-ploto-inference.hf.space")
           PY
