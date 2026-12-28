@@ -19,7 +19,7 @@ function addMessage(text,kind){const node=document.createElement('div');node.cla
 function startChat(){activeChat=Date.now().toString();chats.unshift({id:activeChat,title:'محادثة جديدة',messages:[]});messages.replaceChildren();welcome.hidden=false;renderHistory();input.value='';input.style.height='auto';closeMenu();input.focus()}
 function loadChat(id){const chat=chats.find(c=>c.id===id);if(!chat)return;activeChat=id;messages.replaceChildren();welcome.hidden=chat.messages.length>0;chat.messages.forEach(m=>addMessage(m.text,m.kind));renderHistory();closeMenu()}
 newChat.addEventListener('click',startChat);
-const PLOTO_SPACE='ZSeven7482/ploto-inference';
+const PLOTO_SPACE=window.PLOTO_GRADIO_URL||'ZSeven7482/ploto-inference';
 let plotoClientPromise=null;
 function getPlotoClient(){
   if(!plotoClientPromise){
