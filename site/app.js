@@ -62,7 +62,7 @@ async function sendMessage(value){
       pendingNode.prepend(source);
     }
   }catch(error){
-    const message='تعذر الاتصال بعقل PLOTO حاليًا. قد تكون مساحة ZeroGPU قيد التشغيل أو أن حصتها اليومية انتهت. حاول مجددًا بعد قليل. ('+error.message+')';
+    const message='تعذر الاتصال بعقل PLOTO حاليًا. قد تكون جلسة Kaggle قيد التشغيل أو انتهت مهلة الخادم المؤقت. حاول مجددًا بعد قليل. ('+error.message+')';
     chat.messages.push({text:message,kind:'system'});
     pendingNode.textContent=message;
     pendingNode.classList.remove('pending');
