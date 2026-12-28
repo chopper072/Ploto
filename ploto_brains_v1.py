@@ -131,10 +131,13 @@ class PLOTOBrain:
         return any(cue in normalized for cue in cls.KNOWLEDGE_CUES)
 
     FOLLOW_UP_CUES = (
-        "ماذا عنه", "ماذا عنها", "وماذا عنه", "وماذا عنها", "اشرح اكثر",
-        "وضح اكثر", "لم افهم", "لم أفهم", "اكمل الشرح", "تابع الشرح",
+        "ماذا عنه", "ماذا عنها", "وماذا عنه", "وماذا عنها",
+        "ما هي فوائده", "ما هي اضراره", "ما فوائده", "ما اضراره",
+        "هل هو", "هل يمكن ذلك", "هل هذا", "ومتى حدث ذلك",
+        "اشرح اكثر", "وضح اكثر", "لم افهم", "لم أفهم", "اكمل الشرح", "تابع الشرح",
         "and what about it", "what about it", "how about that", "tell me more",
-        "continue", "explain more", "why is that", "and then"
+        "continue", "explain more", "why is that", "and then",
+        "what are its benefits", "what are its risks", "can it", "does it", "is it"
     )
 
     def _contextualize_follow_up(self, message: str) -> str:
