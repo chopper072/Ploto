@@ -122,6 +122,30 @@ class ThreeBrainTests(unittest.TestCase):
         brain = PLOTOBrain(language, ConversationBrain(), knowledge)
         self.assertEqual(brain.respond("كيف تتكون السحب؟")["route"], "knowledge")
 
+    def test_new_named_topic_does_not_inherit_unrelated_previous_topic(self):
+        language = LinguisticBrain(FakeTokenizer(), lambda context, recent: 3)
+        received = []
+        def retrieve(question):
+            received.append(question)
+            return {"answer": "إجابة موثقة.", "grounded": True, "evidence": []}
+        brain = PLOTOBrain(language, ConversationBrain(), KnowledgeBrain(retrieve))
+        brain.respond("ما هو البركان؟")
+        result = brain.respond("وماذا عن الزلازل؟")
+        self.assertEqual(result["route"], "knowledge")
+        self.assertEqual(received[-1], "وماذا عن الزلازل؟")
+
+    def test_pronoun_follow_up_inherits_previous_topic(self):
+        language = LinguisticBrain(FakeTokenizer(), lambda context, recent: 3)
+        received = []
+        def retrieve(question):
+            received.append(question)
+            return {"answer": "إجابة موثقة.", "grounded": True, "evidence": []}
+        brain = PLOTOBrain(language, ConversationBrain(), KnowledgeBrain(retrieve))
+        brain.respond("ما هو البركان؟")
+        brain.respond("ماذا عنه؟")
+        self.assertIn("ما هو البركان؟", received[-1])
+        self.assertIn("ماذا عنه؟", received[-1])
+
 
     def test_repetition_history_excludes_prompt_tokens(self):
         tokenizer = FakeTokenizer()
