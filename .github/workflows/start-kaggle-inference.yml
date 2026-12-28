@@ -45,11 +45,18 @@ jobs:
             echo "::error::KAGGLE_API_TOKEN is missing from repository Actions secrets."
             exit 1
           fi
-          push_output=$(kaggle kernels push -p kaggle_inference --timeout 10800 --accelerator NvidiaTeslaT4 2>&1)
-          printf '%s\\n' "$push_output"
-          version=$(printf '%s\\n' "$push_output" | sed -nE 's/.*Kernel version ([0-9]+) successfully pushed.*/\\1/p' | tail -n 1)
+          set +e
+          kaggle kernels push -p kaggle_inference --timeout 10800 --accelerator NvidiaTeslaT4 > kaggle-push.log 2>&1
+          push_status=$?
+          set -e
+          cat kaggle-push.log
+          if [ "$push_status" -ne 0 ]; then
+            echo "::error::Kaggle CLI rejected the kernel push (exit $push_status). See the full response above."
+            exit "$push_status"
+          fi
+          version=$(sed -nE 's/.*Kernel version ([0-9]+) successfully pushed.*/\\1/p' kaggle-push.log | tail -n 1)
           if [ -z "$version" ]; then
-            echo "::error::Could not determine the Kaggle kernel version from the push response."
+            echo "::error::Kaggle push returned success but no kernel version could be parsed."
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
