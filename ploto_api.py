@@ -23,7 +23,7 @@ from ploto_knowledge_retrieval import knowledge_answer
 
 MODEL_REPO_ID = os.getenv("PLOTO_MODEL_REPO_ID", "ZSeven7482/ploto-model")
 MODEL_CACHE = Path(os.getenv("PLOTO_MODEL_CACHE", "/tmp/ploto-model"))
-DEVICE = torch.device("cpu")
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MAX_NEW_TOKENS = int(os.getenv("PLOTO_MAX_NEW_TOKENS", "96"))
 torch.set_num_threads(max(1, int(os.getenv("PLOTO_CPU_THREADS", "2"))))
 
