@@ -20,7 +20,7 @@ permissions:
 jobs:
   run-kaggle-notebook:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     env:
       KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
       KAGGLE_KERNEL_ID: plotoai/notebook09fe46e217
@@ -115,7 +115,7 @@ jobs:
           for attempt in $(seq 1 30); do
             echo "Kaggle GPU push attempt $attempt/30"
             set +e
-            output=$(kaggle kernels push -p kaggle_kernel --timeout 3600 --accelerator NvidiaTeslaT4 2>&1)
+            output=$(kaggle kernels push -p kaggle_kernel --timeout 10800 --accelerator NvidiaTeslaT4 2>&1)
             status=$?
             set -e
             echo "$output"
@@ -142,8 +142,8 @@ jobs:
           set -euo pipefail
           mkdir -p kaggle_output
           completed=0
-          for attempt in $(seq 1 120); do
-            echo "Checking Kaggle execution status ($attempt/120)..."
+          for attempt in $(seq 1 360); do
+            echo "Checking Kaggle execution status ($attempt/360)..."
             set +e
             status_output=$(kaggle kernels status "$KAGGLE_KERNEL_ID" 2>&1)
             status_code=$?
@@ -165,7 +165,7 @@ jobs:
             sleep 30
           done
           if [ "$completed" -ne 1 ]; then
-            echo "Timed out waiting for Kaggle execution after 60 minutes."
+            echo "Timed out waiting for Kaggle execution after 180 minutes."
             kaggle kernels logs "$KAGGLE_KERNEL_ID" || true
             exit 1
           fi
