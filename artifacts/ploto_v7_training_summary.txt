@@ -1,15 +1,15 @@
 PLOTO V7 MULTILINGUAL TRAINING REPORT
 Languages: 71
-SFT examples: 31472
-SFT steps: 20000
+SFT examples: 51464
+SFT steps: 30000
 Status: completed
 Steps: 50000
-Tokens: 16468856
+Tokens: 21937773
 Vocabulary: 24000
 Parameters: 20060160
-Final training loss: 3.5426106452941895
-Final validation loss: 4.023451864719391
-Elapsed seconds: 2028.97
+Final training loss: 3.646368980407715
+Final validation loss: 3.9513791600863137
+Elapsed seconds: 2021.59
 Generation test: completed
 Generated tokens: None
 Generated text: 
