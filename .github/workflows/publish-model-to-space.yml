@@ -1,30 +1,31 @@
-name: Publish trained PLOTO model to Hugging Face Space
+name: Publish trained PLOTO model to Hugging Face
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - '.github/workflows/publish-model-to-space.yml'
+  workflow_run:
+    workflows: ["PLOTO Kaggle Automation"]
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
   publish:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out PLOTO
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
 
-      - name: Download the latest successful Kaggle model output
+      - name: Download completed Kaggle model output
         env:
           KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
         run: |
@@ -39,18 +40,18 @@ jobs:
           python - <<'PY'
           from pathlib import Path
           import shutil
+
           source = Path("kaggle_model_output")
           target = Path("artifacts")
           names = [
               "ploto_v7_checkpoint.pt",
               "ploto_tokenizer_v2.json",
-              "wiki_embeddings_v2.npy",
               "wiki_chunks_v2.json",
           ]
           for name in names:
               matches = [p for p in source.rglob(name) if p.is_file()]
               if not matches:
-                  raise SystemExit(f"Required model asset is missing from Kaggle output: {name}")
+                  raise SystemExit(f"Required trained model asset is missing: {name}")
               chosen = max(matches, key=lambda p: p.stat().st_mtime)
               destination = target / name
               destination.parent.mkdir(parents=True, exist_ok=True)
@@ -58,38 +59,37 @@ jobs:
               print(f"Prepared {name}: {destination.stat().st_size:,} bytes")
           PY
 
-      - name: Upload PLOTO model assets to a public Hugging Face model repository
+      - name: Publish model to its Hugging Face repository
         env:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           set -euo pipefail
           if [ -z "$HF_TOKEN" ]; then
-            echo "::error::Add HF_TOKEN to repository Actions secrets. The token needs permission to create and write Spaces."
+            echo "::error::HF_TOKEN is missing from repository Actions secrets."
             exit 1
           fi
           python -m pip install --upgrade huggingface_hub
           python - <<'PY'
           import os
           from huggingface_hub import HfApi
+
           api = HfApi(token=os.environ["HF_TOKEN"])
-          identity = api.whoami()
-          namespace = identity.get("name")
-          if not namespace:
-              raise SystemExit("Could not determine the Hugging Face account owning HF_TOKEN.")
-          repo_id = f"{namespace}/ploto-model"
-          print(f"Publishing under the authenticated Hugging Face account: {namespace}")
-          api.create_repo(repo_id=repo_id, repo_type="model", exist_ok=True, private=False)
+          namespace = api.whoami().get("name")
+          if namespace != "ZSeven7482":
+              raise SystemExit(f"Unexpected Hugging Face account: {namespace!r}")
+          model_id = f"{namespace}/ploto-model"
+          api.create_repo(repo_id=model_id, repo_type="model", exist_ok=True, private=False)
           api.upload_folder(
-              repo_id=repo_id,
+              repo_id=model_id,
               repo_type="model",
               folder_path="artifacts",
-              ignore_patterns=[
-                  ".git/**", "*.jsonl", "*.txt", "*.log", "*.npy",
-                  "ploto_v7_training_report.json", "ploto_v7_generation_test.json",
-                  "ploto_v7_sft_report.json", "ploto_multilingual_sft_data_report.json",
-                  "ploto_three_brain_smoke_test.json",
-              ],
-              commit_message="Publish trained PLOTO V7 model and inference API",
+              ignore_patterns=["*.jsonl", "*.txt", "*.log", "*.npy"],
+              commit_message="Publish completed PLOTO V7 checkpoint",
           )
-          print("Published PLOTO model checkpoint, tokenizer, and knowledge chunks.")
+          print(f"Published the trained checkpoint to {model_id}")
+          try:
+              api.restart_space(repo_id=f"{namespace}/ploto-inference")
+              print("Restarted the PLOTO inference Space to load the new checkpoint.")
+          except Exception as exc:
+              print(f"Space restart was not available: {type(exc).__name__}: {exc}")
           PY
