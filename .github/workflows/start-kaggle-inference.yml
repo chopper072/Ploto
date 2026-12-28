@@ -54,7 +54,7 @@ jobs:
             echo "::error::Kaggle CLI rejected the kernel push (exit $push_status). See the full response above."
             exit "$push_status"
           fi
-          version=$(sed -nE 's/.*Kernel version ([0-9]+) successfully pushed.*/\\1/p' kaggle-push.log | tail -n 1)
+          version=$(sed -nE 's/.*Kernel version ([0-9]+) successfully pushed.*/\1/p' kaggle-push.log | tail -n 1)
           if [ -z "$version" ]; then
             echo "::error::Kaggle push returned success but no kernel version could be parsed."
             exit 1
@@ -75,7 +75,7 @@ jobs:
           log_pid=$!
           endpoint=""
           for attempt in $(seq 1 300); do
-            endpoint=$(grep -Eo 'https://[A-Za-z0-9-]+\\.gradio\\.live' kaggle-live.log | tail -n 1 || true)
+            endpoint=$(grep -Eo 'https://[A-Za-z0-9-]+\.gradio\.live' kaggle-live.log | tail -n 1 || true)
             if [ -n "$endpoint" ]; then
               break
             fi
